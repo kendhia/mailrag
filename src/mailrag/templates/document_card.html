@@ -1,0 +1,10 @@
+<article class="file-card">
+<small>{{ file.kind }} · {{ file.status }}{% if file.label %} · {{ file.label }}{% if file.ocr %} · OCR{% endif %}{% endif %}</small>
+<h3 dir="auto"><bdi>{{ file.name }}</bdi></h3>
+<div class="stats">{{ '{:,}'.format(file.size) }} bytes · {{ file.copies }} {{ 'copy' if file.copies==1 else 'copies' }} · {{ file.sender }} · {{ file.date }}</div>
+{% if file.connection %}<small>{{ file.connection }}</small>{% endif %}
+{% if file.excerpt %}<p dir="auto">{{ file.excerpt|emphasize(terms|default('')) }}</p>{% endif %}
+<form class="reader-link" method="post" action="/document">
+<input type="hidden" name="offset" value="{{ file.offset|default(0) }}"><input type="hidden" name="hash" value="{{ file.hash }}"><input type="hidden" name="section" value="{{ file.section|default(0) }}">
+<button>Open document &amp; sources →</button></form>
+</article>

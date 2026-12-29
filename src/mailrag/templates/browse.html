@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block title %}Browse archive{% endblock %}
+{% block content %}
+<small>Private archive · Newest first</small>
+{% if segment %}
+<h1>Matching mail</h1>
+<p class="segment"><bdi>{{ segment.value }}</bdi> · {{ segment.year or 'All years' }} · {{ '{:,}'.format(matches) }} messages</p>
+<form class="reader-link" method="post" action="/analytics"><button name="year" value="{{ segment.year }}">← Back to analytics</button></form>
+{% else %}<h1>Browse mail</h1>
+<form method="post" action="/browse" class="browse-form">
+<label>From<input name="sender" type="text" maxlength="320" placeholder="Name or address" value="{{ sender }}"></label>
+<label>Day (UTC)<input name="day" type="date" value="{{ day }}"></label><button>Browse</button></form>{% endif %}
+<div class="reader">
+{% if rows %}<section class="letters">
+{% for row in rows %}<form method="post" action="/read" target="_blank" rel="noopener"><input type="hidden" name="key" value="{{ row.digest }}">
+<button><span dir="auto">{{ row.subject or '(No subject)' }}</span><span class="stats" dir="auto">{{ row.sender }} · {{ row.date or 'Unknown date' }}</span></button></form>{% endfor %}
+</section>{% else %}<p>No matching messages. Try another filter.</p>{% endif %}
+<form class="pages" method="post" action="{{ '/analytics/messages' if segment else '/browse' }}">
+{% if segment %}{% for name,value in segment.items() %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endfor %}
+{% else %}<input type="hidden" name="sender" value="{{ sender }}"><input type="hidden" name="day" value="{{ day }}">{% endif %}
+<button name="page" value="{{ page-1 }}" {% if not page %}disabled{% endif %}>← Newer</button><span>Page {{ page+1 }}</span><button name="page" value="{{ page+1 }}" {% if not more %}disabled{% endif %}>Older →</button></form>
+</div>
+{% endblock %}

@@ -1,0 +1,39 @@
+<div id="results" tabindex="-1" aria-label="Search results" role="region">
+{% from 'tools.html' import save, neighbors %}
+{% if notices %}<p class="stats search-note">UTC filters: {{ notices|join(' · ') }}</p>{% endif %}
+{% if reader_enabled and query and not error %}{{ save('search',query,label='Save search') }}{% endif %}
+{% if file_error %}<p role="alert">{{ file_error }}</p>{% endif %}
+{% if files %}<details class="file-results" {% if not results or scope=='documents' %}open{% endif %}><summary>Documents · {{ files|length }} top {{ 'match' if files|length==1 else 'matches' }} · <bdi>{{ files[0].name|truncate(48) }}</bdi></summary>
+{% for file in files %}{% include 'document_card.html' %}{% endfor %}</details>{% endif %}
+{% if error %}
+  <p role="alert">{{ error }}</p>
+{% elif scope=='documents' %}{% if not files and not file_error %}<h2>No document matches</h2>{% endif %}
+{% elif results is not none %}
+  <h2>{{ ('Email results' if files else 'Search results') if results else ('No email matches' if files else 'No matches') }}</h2>
+  {% if not results %}<p>Try removing a filter or widening the date range.</p>{% endif %}
+  {% for item in results %}
+  <article>
+    <small>Match {{ loop.index }}</small>
+    <h3 dir="auto">{{ item.subject or '(No subject)' }}</h3>
+    {% if item.thread_matches|default(0) > 1 %}<div class="stats">{{ item.thread_matches }} matching messages in this thread · remove group:thread to see individual results</div>{% endif %}
+    <div class="stats">{{ item.sender }} · {{ item.date }}</div>
+    {% if item.connection %}<small>{{ item.connection }}</small>{% endif %}
+    <p dir="auto">{{ item.excerpt|emphasize(terms|default('')) }}</p>
+    {% if reader_enabled %}
+    <form class="reader-link" method="post" action="/read#match" target="_blank" rel="noopener">
+      <input type="hidden" name="key" value="{{ item.digest }}"><input type="hidden" name="passage" value="{{ item.id }}">
+      <button>Read full email ↗</button>
+    </form>
+    {% if item.nearby %}<details><summary>Other passages from this email</summary>{% for other in item.nearby %}<p dir="auto">{{ other.excerpt|emphasize(terms) }}</p><form method="post" action="/read#match" class="reader-link"><input type="hidden" name="key" value="{{ item.digest }}"><button name="passage" value="{{ other.id }}">Open passage</button></form>{% endfor %}</details>{% endif %}
+    <details class="save-item"><summary>Explore &amp; bookmark</summary>
+    {% if query and terms %}<form class="reader-link" method="post" action="/explore"><input type="hidden" name="key" value="{{ item.digest }}"><input type="hidden" name="part" value="{{ item.id }}"><input type="hidden" name="q" value="{{ query }}"><button name="mode" value="focus">Find closest sentence</button></form>{% endif %}
+    {{ neighbors('mail',item.digest,item.id) }}{{ save('mail',item.digest,label='Bookmark email') }}{{ save('passage',item.digest,item.id,'Bookmark passage') }}
+    </details>
+    {% endif %}
+    <details><summary>Source</summary>{{ item.message_id }}<br>{{ item.source }}</details>
+  </article>
+  {% endfor %}
+{% elif count %}
+  <section><h2>Ready to search</h2><p>Try a question like “Which hotel did I book in Lisbon?” Each result includes a passage and its source. Check the message before relying on a match.</p></section>
+{% endif %}
+</div>

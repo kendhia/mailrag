@@ -1,0 +1,14 @@
+{% extends 'base.html' %}{% block title %}Library{% endblock %}{% block content %}
+<small>Private collections</small><h1>Library</h1>
+<p>Saved searches run again against the current index. Removing a bookmark never deletes mail or files.</p>
+{% if folders %}<form class="library-form" action="/library" method="post"><select name="folder" aria-label="Collection"><option value="">All collections</option>{% for f in folders %}<option {% if folder==f %}selected{% endif %}>{{ f }}</option>{% endfor %}</select><button>Show</button></form>{% endif %}
+{% for item in items %}
+<article><small>{{ item.folder }} · {{ item.kind }}</small><h3 dir="auto">{{ item.title }}</h3>
+{% if item.kind=='search' %}<p dir="auto">{{ item.target }}</p><form method="post" action="/#results" class="reader-link"><button name="q" value="{{ item.target }}">Run search</button></form>
+{% elif item.kind in ['mail','thread','passage'] %}
+{% if item.anchor %}<p dir="auto">{{ item.anchor }}</p>{% endif %}<form method="post" class="reader-link" action="/read#{{ 'conversation' if item.kind=='thread' else 'match' }}">{% if item.kind=='passage' %}<input type="hidden" name="bookmark" value="{{ item.id }}">{% endif %}<button name="key" value="{{ item.target }}">Open email</button></form>
+{% else %}<p dir="auto">{{ item.anchor }}</p><form method="post" class="reader-link" action="/document"><input type="hidden" name="label" value="{{ item.anchor }}"><button name="hash" value="{{ item.target }}">Open document</button></form>{% endif %}
+<details class="save-item"><summary>Manage</summary><form class="library-form" method="post" action="/library/move"><input type="hidden" name="id" value="{{ item.id }}"><input name="folder" aria-label="Collection name" value="{{ item.folder }}" maxlength="80"><button>Move</button><button formaction="/library/remove">Remove from library</button></form></details></article>
+{% else %}<section><h2>No saved items yet</h2><p>Use Save search or Bookmark on a search result, message or document. Enter a collection name to create it.</p><a href="/">Search your archive →</a></section>{% endfor %}
+{% if page or more %}<form method="post" action="/library" class="library-form"><input type="hidden" name="folder" value="{{ folder }}">{% if page %}<button name="page" value="{{ page-1 }}">Previous</button>{% endif %}{% if more %}<button name="page" value="{{ page+1 }}">Next</button>{% endif %}</form>{% endif %}
+{% endblock %}

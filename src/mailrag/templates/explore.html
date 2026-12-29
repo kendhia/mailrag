@@ -1,0 +1,5 @@
+{% extends 'base.html' %}{% block title %}Explore{% endblock %}{% block content %}
+<small>Local discovery</small><h1>{{ 'Related' if mode=='related' else 'Similar' }} items</h1>
+{% if title %}<h3 dir="auto" class="file-title">{{ title }}</h3>{% endif %}
+<p>{% if mode=='related' %}Source, thread, shared file and reference links take priority. Sender and date are hints, not proof of a connection.{% else %}Closest passages by meaning. Similar items can describe different events.{% endif %}</p>
+{% include 'results.html' %}{% endblock %}

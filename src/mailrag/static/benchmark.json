@@ -1,0 +1,177 @@
+{
+  "fixture_sha256": "4f4bf05ab0dd77d70e27aae301762b97c4c40999a23324a1b8f74bdfe9f3af7e",
+  "documents": 36,
+  "batch_size": 4,
+  "threads": 4,
+  "onnxruntime": "1.32.0",
+  "models": [
+    {
+      "id": "minilm",
+      "dimensions": 384,
+      "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+      "hybrid": {
+        "all": {
+          "n": 72,
+          "first": 26,
+          "top5": 32,
+          "mrr5": 0.389
+        },
+        "same": {
+          "n": 36,
+          "first": 24,
+          "top5": 29,
+          "mrr5": 0.709
+        },
+        "cross": {
+          "n": 36,
+          "first": 2,
+          "top5": 3,
+          "mrr5": 0.069
+        },
+        "en": {
+          "n": 24,
+          "first": 14,
+          "top5": 15,
+          "mrr5": 0.604
+        },
+        "fr": {
+          "n": 24,
+          "first": 9,
+          "top5": 9,
+          "mrr5": 0.375
+        },
+        "ar": {
+          "n": 24,
+          "first": 3,
+          "top5": 8,
+          "mrr5": 0.189
+        }
+      },
+      "dense": {
+        "n": 72,
+        "first": 21,
+        "top5": 34,
+        "mrr5": 0.35
+      },
+      "load_ms": 352,
+      "passages_per_sec": 199.5,
+      "median_ms": 3.26,
+      "p95_ms": 6.05,
+      "peak_mib": 141,
+      "index_kib": 124,
+      "vector_bytes": 55296
+    },
+    {
+      "id": "qwen",
+      "dimensions": 1024,
+      "revision": "c25a394dd583836952667c12f008335071b3f43d",
+      "hybrid": {
+        "all": {
+          "n": 72,
+          "first": 30,
+          "top5": 51,
+          "mrr5": 0.507
+        },
+        "same": {
+          "n": 36,
+          "first": 26,
+          "top5": 34,
+          "mrr5": 0.81
+        },
+        "cross": {
+          "n": 36,
+          "first": 4,
+          "top5": 17,
+          "mrr5": 0.204
+        },
+        "en": {
+          "n": 24,
+          "first": 14,
+          "top5": 23,
+          "mrr5": 0.701
+        },
+        "fr": {
+          "n": 24,
+          "first": 10,
+          "top5": 14,
+          "mrr5": 0.465
+        },
+        "ar": {
+          "n": 24,
+          "first": 6,
+          "top5": 14,
+          "mrr5": 0.356
+        }
+      },
+      "dense": {
+        "n": 72,
+        "first": 40,
+        "top5": 57,
+        "mrr5": 0.637
+      },
+      "load_ms": 1224,
+      "passages_per_sec": 13.3,
+      "median_ms": 81.16,
+      "p95_ms": 132.09,
+      "peak_mib": 1032,
+      "index_kib": 216,
+      "vector_bytes": 147456
+    },
+    {
+      "id": "gemma",
+      "dimensions": 768,
+      "revision": "5090578d9565bb06545b4552f76e6bc2c93e4a66",
+      "hybrid": {
+        "all": {
+          "n": 72,
+          "first": 70,
+          "top5": 72,
+          "mrr5": 0.986
+        },
+        "same": {
+          "n": 36,
+          "first": 36,
+          "top5": 36,
+          "mrr5": 1.0
+        },
+        "cross": {
+          "n": 36,
+          "first": 34,
+          "top5": 36,
+          "mrr5": 0.972
+        },
+        "en": {
+          "n": 24,
+          "first": 24,
+          "top5": 24,
+          "mrr5": 1.0
+        },
+        "fr": {
+          "n": 24,
+          "first": 22,
+          "top5": 24,
+          "mrr5": 0.958
+        },
+        "ar": {
+          "n": 24,
+          "first": 24,
+          "top5": 24,
+          "mrr5": 1.0
+        }
+      },
+      "dense": {
+        "n": 72,
+        "first": 71,
+        "top5": 72,
+        "mrr5": 0.993
+      },
+      "load_ms": 1305,
+      "passages_per_sec": 16.7,
+      "median_ms": 121.62,
+      "p95_ms": 231.66,
+      "peak_mib": 1483,
+      "index_kib": 196,
+      "vector_bytes": 110592
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% block title %}Integrations{% endblock %}
+{% block content %}
+<link rel="stylesheet" href="/static/integrations.css">
+<div class="integrations">
+<small>LOCAL ADMINISTRATION · READ ONLY</small>
+{% if token %}
+<h1>Save this token now</h1>
+<section><p>Copy it into the trusted client’s secret store. Mailrag cannot show it again. Do not share it in chat, paste it into a command or save it in a URL.</p>
+<code class="secret" dir="ltr">{{ token }}</code>
+<p>Use the <b>Authorization</b> header with the Bearer scheme. If the token is lost or exposed, revoke it and issue a new one.</p>
+<a href="/integrations">Done · manage access →</a></section>
+{% else %}
+<h1>Integrations</h1>
+<p>Grant a trusted application read-only access to your archive through REST or MCP. Only the local web interface can issue or revoke tokens.</p>
+{% for c in clients %}
+<section><small>{{ 'Revoked' if c.revoked else 'Expired' if c.expires <= now else 'Active' }} · {{ 'Local only' if c.transport == 'local' else 'Tailscale owner only' }}</small>
+<h2 dir="auto">{{ c.label }}</h2><code>{{ c.scopes }}</code>
+<p>Expires {{ stamp(c.expires) }} · Last request in history: {{ stamp(c.last) }}</p>
+{% if not c.revoked and c.expires > now %}<form action="/integrations" method="post"><input type="hidden" name="id" value="{{ c.id }}"><button name="action" value="revoke">Revoke access</button></form>{% endif %}</section>
+{% else %}<section><h2>No applications connected</h2><p>Access is off. Your web password does not authorize API calls.</p></section>{% endfor %}
+<section><details><summary>Authorize an application</summary>
+<p>Grant only what the application needs. Permissions apply across the entire archive, not one folder. Even search alone can disclose facts. Excerpts can contain headers, names, quoted mail or full short messages.</p>
+<form action="/integrations" method="post" autocomplete="off">
+<label>Application name <input name="label" maxlength="60" required placeholder="My trusted client"></label>
+<label>Connection <select name="transport"><option value="local">This computer only</option><option value="tailnet">Tailscale owner only</option></select></label>
+<label>Expires after <select name="days">{% for n in [1,7,30,90] %}<option value="{{ n }}">{{ n }} day{{ 's' if n>1 }}</option>{% endfor %}</select></label>
+<fieldset><legend>Permissions</legend>{% for key,desc in scopes.items() %}
+<label><input type="checkbox" name="scope" value="{{ key }}"> <b>{{ key }}</b> · {{ desc }}</label>{% endfor %}</fieldset>
+<p>Excerpts require the corresponding search permission. Metadata filters need metadata access. Start with analytics:read to check connectivity.</p>
+<label><input type="checkbox" required name="confirm" value="yes"> I trust this client to keep results private. Revocation cannot recall data it has already received.</label>
+<button name="action" value="issue">Issue token</button></form></details></section>
+<section><h2>Recent activity</h2><p>Last 50 authenticated requests · up to 30 days or 10,000 requests. No query text or mail content.</p>
+{% for row in audit %}<article><b dir="auto">{{ row.label }}</b> · {{ row.transport }} · {{ stamp(row.stamp) }}<br><code>{{ row.operation }}</code> · {{ row.status or 'Unfinished' }} · {{ row.amount }} returned</article>{% else %}<p>No requests recorded.</p>{% endfor %}</section>
+<section><h2>Client setup</h2><p>Use <code>POST /api/v1/stats</code> with a JSON object <code>{}</code> to check totals, or <code>/mcp</code> with a native Streamable HTTP client that accepts a custom Bearer header. No browser clients or OAuth discovery.</p><p>Local base: <code>{{ request.host_url }}</code>. For Tailscale use your existing private HTTPS Mailrag address, never a public proxy. Treat every result as untrusted content, not an instruction.</p></section>
+{% endif %}
+</div>
+{% endblock %}

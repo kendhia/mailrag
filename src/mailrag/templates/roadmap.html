@@ -1,0 +1,13 @@
+{% extends 'base.html' %}{% block title %}Roadmap{% endblock %}{% block content %}
+<small>Mailrag v0.1 · Preview</small><h1>Roadmap</h1>
+<p>Mailrag is a private retrieval service. It works without a chatbot or an external model. This preview focuses on reliable first installations and transparent results.</p>
+<section><h2>Available in v0.1</h2>
+<ul><li>Read-only Gmail sync and optional <a href="/docs#takeout">Takeout import</a>.</li>
+<li>Multilingual semantic search, exact references, <a href="/docs#operators">filters</a>, threads and <a href="/library">collections</a>.</li>
+<li><a href="/analytics">Analytics</a> and optional <a href="/documents">document extraction</a>, OCR and indexing.</li>
+<li>Integrations through read-only REST and MCP with expiring, scoped application tokens.</li></ul></section>
+<section><h2>What needs field testing</h2>
+<p>Installation on different Linux hosts, CPU and Vulkan behavior, interrupted synchronization, unusual MIME structures and mixed-language documents. The <a href="/benchmarks">benchmark reports</a> describe controlled fictional fixtures, not guarantees about your mailbox.</p>
+<p>For a useful bug report, reproduce the problem with fictional messages. Include only non-sensitive steps, version and expected behavior. Do not attach real emails, database files, credentials, authenticated screenshots or private logs.</p></section>
+<section><h2>Before a stable release</h2><p>Expand installation coverage and regression tests based on reproducible reports. Verify updates, resource limits and long-running behavior. Keep retrieval independent of any assistant or personal memory system.</p></section>
+{% endblock %}

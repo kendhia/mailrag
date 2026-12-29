@@ -1,0 +1,346 @@
+[
+  {
+    "engine": "tesseract",
+    "lang": "eng",
+    "peak_mib": 37.9,
+    "cases": {
+      "eng-receipt-scan.png": {
+        "recall": 100.0,
+        "cer": 0.0,
+        "wer": 0.0,
+        "numbers_found": 6,
+        "numbers_expected": 6,
+        "ms": 156.44,
+        "cpu_ms": 153.99
+      },
+      "eng-receipt-photo.jpg": {
+        "recall": 100.0,
+        "cer": 0.0,
+        "wer": 0.0,
+        "numbers_found": 6,
+        "numbers_expected": 6,
+        "ms": 143.19,
+        "cpu_ms": 143.14
+      },
+      "eng-contract-scan.png": {
+        "recall": 100.0,
+        "cer": 0.0,
+        "wer": 0.0,
+        "numbers_found": 5,
+        "numbers_expected": 5,
+        "ms": 210.59,
+        "cpu_ms": 211.41
+      },
+      "eng-contract-photo.jpg": {
+        "recall": 100.0,
+        "cer": 0.0,
+        "wer": 0.0,
+        "numbers_found": 5,
+        "numbers_expected": 5,
+        "ms": 179.12,
+        "cpu_ms": 178.34
+      }
+    }
+  },
+  {
+    "engine": "tesseract",
+    "lang": "fra",
+    "peak_mib": 34.3,
+    "cases": {
+      "fra-receipt-scan.png": {
+        "recall": 100.0,
+        "cer": 0.0,
+        "wer": 0.0,
+        "numbers_found": 6,
+        "numbers_expected": 6,
+        "ms": 147.75,
+        "cpu_ms": 148.35
+      },
+      "fra-receipt-photo.jpg": {
+        "recall": 100.0,
+        "cer": 0.0,
+        "wer": 0.0,
+        "numbers_found": 6,
+        "numbers_expected": 6,
+        "ms": 135.44,
+        "cpu_ms": 134.32
+      },
+      "fra-contract-scan.png": {
+        "recall": 100.0,
+        "cer": 0.0,
+        "wer": 0.0,
+        "numbers_found": 5,
+        "numbers_expected": 5,
+        "ms": 194.66,
+        "cpu_ms": 190.25
+      },
+      "fra-contract-photo.jpg": {
+        "recall": 93.75,
+        "cer": 1.12,
+        "wer": 6.25,
+        "numbers_found": 5,
+        "numbers_expected": 5,
+        "ms": 168.84,
+        "cpu_ms": 164.64
+      }
+    }
+  },
+  {
+    "engine": "tesseract",
+    "lang": "ara",
+    "peak_mib": 30.7,
+    "cases": {
+      "ara-receipt-scan.png": {
+        "recall": 100.0,
+        "cer": 0.0,
+        "wer": 0.0,
+        "numbers_found": 6,
+        "numbers_expected": 6,
+        "ms": 87.36,
+        "cpu_ms": 86.94
+      },
+      "ara-receipt-photo.jpg": {
+        "recall": 78.95,
+        "cer": 5.32,
+        "wer": 12.5,
+        "numbers_found": 4,
+        "numbers_expected": 6,
+        "ms": 71.34,
+        "cpu_ms": 70.64
+      },
+      "ara-contract-scan.png": {
+        "recall": 100.0,
+        "cer": 0.0,
+        "wer": 0.0,
+        "numbers_found": 5,
+        "numbers_expected": 5,
+        "ms": 112.33,
+        "cpu_ms": 111.26
+      },
+      "ara-contract-photo.jpg": {
+        "recall": 92.0,
+        "cer": 3.01,
+        "wer": 16.0,
+        "numbers_found": 5,
+        "numbers_expected": 5,
+        "ms": 79.21,
+        "cpu_ms": 78.31
+      }
+    }
+  },
+  {
+    "engine": "paddle",
+    "lang": "eng",
+    "peak_mib": 403.6,
+    "cases": {
+      "eng-receipt-scan.png": {
+        "recall": 100.0,
+        "cer": 0.0,
+        "wer": 0.0,
+        "numbers_found": 6,
+        "numbers_expected": 6,
+        "ms": 671.15,
+        "cpu_ms": 671.88
+      },
+      "eng-receipt-photo.jpg": {
+        "recall": 100.0,
+        "cer": 0.0,
+        "wer": 0.0,
+        "numbers_found": 6,
+        "numbers_expected": 6,
+        "ms": 653.41,
+        "cpu_ms": 650.0
+      },
+      "eng-contract-scan.png": {
+        "recall": 100.0,
+        "cer": 0.0,
+        "wer": 0.0,
+        "numbers_found": 5,
+        "numbers_expected": 5,
+        "ms": 1214.79,
+        "cpu_ms": 1207.52
+      },
+      "eng-contract-photo.jpg": {
+        "recall": 100.0,
+        "cer": 0.0,
+        "wer": 0.0,
+        "numbers_found": 5,
+        "numbers_expected": 5,
+        "ms": 1101.55,
+        "cpu_ms": 1091.74
+      }
+    }
+  },
+  {
+    "engine": "paddle",
+    "lang": "fra",
+    "peak_mib": 415.4,
+    "cases": {
+      "fra-receipt-scan.png": {
+        "recall": 100.0,
+        "cer": 0.0,
+        "wer": 0.0,
+        "numbers_found": 6,
+        "numbers_expected": 6,
+        "ms": 735.48,
+        "cpu_ms": 726.03
+      },
+      "fra-receipt-photo.jpg": {
+        "recall": 90.48,
+        "cer": 1.1,
+        "wer": 11.11,
+        "numbers_found": 6,
+        "numbers_expected": 6,
+        "ms": 690.46,
+        "cpu_ms": 685.73
+      },
+      "fra-contract-scan.png": {
+        "recall": 100.0,
+        "cer": 0.0,
+        "wer": 0.0,
+        "numbers_found": 5,
+        "numbers_expected": 5,
+        "ms": 1340.03,
+        "cpu_ms": 1339.11
+      },
+      "fra-contract-photo.jpg": {
+        "recall": 87.5,
+        "cer": 1.12,
+        "wer": 12.5,
+        "numbers_found": 5,
+        "numbers_expected": 5,
+        "ms": 1170.78,
+        "cpu_ms": 1161.76
+      }
+    }
+  },
+  {
+    "engine": "paddle",
+    "lang": "ara",
+    "peak_mib": 281.6,
+    "cases": {
+      "ara-receipt-scan.png": {
+        "recall": 63.16,
+        "cer": 22.34,
+        "wer": 37.5,
+        "numbers_found": 2,
+        "numbers_expected": 6,
+        "ms": 624.74,
+        "cpu_ms": 616.75
+      },
+      "ara-receipt-photo.jpg": {
+        "recall": 73.68,
+        "cer": 21.28,
+        "wer": 25.0,
+        "numbers_found": 2,
+        "numbers_expected": 6,
+        "ms": 622.08,
+        "cpu_ms": 620.72
+      },
+      "ara-contract-scan.png": {
+        "recall": 80.0,
+        "cer": 17.29,
+        "wer": 32.0,
+        "numbers_found": 0,
+        "numbers_expected": 5,
+        "ms": 701.6,
+        "cpu_ms": 703.06
+      },
+      "ara-contract-photo.jpg": {
+        "recall": 72.0,
+        "cer": 18.05,
+        "wer": 40.0,
+        "numbers_found": 0,
+        "numbers_expected": 5,
+        "ms": 654.84,
+        "cpu_ms": 650.21
+      }
+    }
+  },
+  {
+    "engine": "ocrs",
+    "lang": "eng",
+    "peak_mib": 161.1,
+    "cases": {
+      "eng-receipt-scan.png": {
+        "recall": 100.0,
+        "cer": 0.0,
+        "wer": 0.0,
+        "numbers_found": 6,
+        "numbers_expected": 6,
+        "ms": 825.42,
+        "cpu_ms": 817.84
+      },
+      "eng-receipt-photo.jpg": {
+        "recall": 95.0,
+        "cer": 1.11,
+        "wer": 5.88,
+        "numbers_found": 6,
+        "numbers_expected": 6,
+        "ms": 739.96,
+        "cpu_ms": 739.35
+      },
+      "eng-contract-scan.png": {
+        "recall": 100.0,
+        "cer": 0.58,
+        "wer": 3.33,
+        "numbers_found": 5,
+        "numbers_expected": 5,
+        "ms": 1047.3,
+        "cpu_ms": 1044.99
+      },
+      "eng-contract-photo.jpg": {
+        "recall": 100.0,
+        "cer": 0.0,
+        "wer": 0.0,
+        "numbers_found": 5,
+        "numbers_expected": 5,
+        "ms": 797.73,
+        "cpu_ms": 790.52
+      }
+    }
+  },
+  {
+    "engine": "ocrs",
+    "lang": "fra",
+    "peak_mib": 161.3,
+    "cases": {
+      "fra-receipt-scan.png": {
+        "recall": 90.48,
+        "cer": 2.2,
+        "wer": 11.11,
+        "numbers_found": 6,
+        "numbers_expected": 6,
+        "ms": 818.11,
+        "cpu_ms": 813.76
+      },
+      "fra-receipt-photo.jpg": {
+        "recall": 85.71,
+        "cer": 3.3,
+        "wer": 16.67,
+        "numbers_found": 6,
+        "numbers_expected": 6,
+        "ms": 755.84,
+        "cpu_ms": 751.9
+      },
+      "fra-contract-scan.png": {
+        "recall": 87.5,
+        "cer": 3.37,
+        "wer": 15.62,
+        "numbers_found": 5,
+        "numbers_expected": 5,
+        "ms": 1082.91,
+        "cpu_ms": 1077.51
+      },
+      "fra-contract-photo.jpg": {
+        "recall": 87.5,
+        "cer": 2.81,
+        "wer": 12.5,
+        "numbers_found": 5,
+        "numbers_expected": 5,
+        "ms": 809.82,
+        "cpu_ms": 799.52
+      }
+    }
+  }
+]

@@ -1,0 +1,17 @@
+{% extends 'base.html' %}{% block title %}Connect Gmail{% endblock %}{% block content %}
+<small>Gmail setup</small><h1>Connect Gmail</h1>
+<p>Mailrag uses a Google OAuth client you control. Google asks for read-only access to one mailbox. Your password never goes to Mailrag.</p>
+{% if error %}<p role="alert">{{ error }}</p>{% endif %}
+{% if configured %}<section class="sync"><h2>Authorize this mailbox</h2>
+<p>Approval starts a full import, including Spam and Trash. Subsequent checks archive new messages every 10 minutes. Deleted messages remain searchable locally. Use the same Google account when reconnecting.</p>
+<form method="post" action="/gmail/connect"><button>Connect Gmail with Google ↗</button></form></section>{% endif %}
+<section><small>One-time configuration</small><h2>Create a Google OAuth client</h2>
+<ol><li>In <a href="https://console.cloud.google.com/" target="_blank" rel="noopener noreferrer">Google Cloud Console ↗</a>, create or choose a project and enable the <b>Gmail API</b> under APIs &amp; Services.</li>
+<li>In Google Auth Platform, set up branding and audience. For a personal Gmail account choose External, add yourself as a test user and add <code>https://www.googleapis.com/auth/gmail.readonly</code> under Data Access. In Testing, Google usually expires the refresh token after seven days.</li>
+<li>Under Clients, create a <b>Web application</b>. Register the exact authorized redirect URI for each address you use. Local access alone is enough to authorize sync for both interfaces.
+<pre>{{ local }}{% if remote and not remote.startswith('https://localhost:') %}
+{{ remote }}{% endif %}</pre>For local authorization, register only the first URI and open <a href="http://127.0.0.1:8791/gmail">local setup</a> on the host.</li>
+<li>Download the client JSON to this computer. On the host, replace the example source path with the downloaded file’s path:
+<pre>sudo install -o mailrag-sync -g mailrag -m 600 /path/to/client.json /var/lib/mailrag/.config/mailrag/google-client.json</pre>Keep the JSON private. Don’t paste it into chat or commit it.</li>
+<li><a href="/gmail">Reload this page</a> and select <b>Connect Gmail with Google</b>. Approve the read-only permission. The first import may take hours for a large account.</li></ol></section>
+{% endblock %}

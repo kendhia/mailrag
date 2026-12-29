@@ -1,0 +1,37 @@
+lang	subject	body	same_query	other_lang	other_query
+en	Lisbon itinerary	Your outbound flight leaves Terminal 2 at 14:30. Boarding closes at 14:10.	When should I be at the gate for Portugal?	fr	À quelle heure décolle mon avion pour Lisbonne ?
+en	Hotel deposit	We returned the security hold for your stay in Lisbon. Your bank may need five business days.	How long before I get my lodging deposit back?	ar	متى يعيد الفندق مبلغ التأمين إلى حسابي؟
+en	Cloud storage renewal	Your annual backup subscription auto-renews in March. Disable auto-pay in billing settings.	How can I stop paying for online file backups?	fr	Comment annuler le renouvellement du stockage en ligne ?
+en	Service visit	The plumber will replace the kitchen tap on Thursday between noon and two. Please clear the sink.	When is the leaking faucet getting fixed?	ar	متى يصل السباك لإصلاح صنبور المطبخ؟
+en	Return approved	The shoes were too small. Print the prepaid label and drop the parcel at a collection point.	Where do I send the sneakers that didn’t fit?	fr	Où déposer les chaussures à renvoyer ?
+en	Security notice	We blocked an unfamiliar sign-in to your photo account. Reset your password if it wasn’t you.	Was somebody trying to access my pictures?	ar	هل حاول أحد الدخول إلى حساب الصور الخاص بي؟
+en	Quiet hours	The library will close early on Friday for staff training. Return books using the outside slot.	Where can I leave borrowed novels after closing?	fr	Comment rendre mes livres quand la bibliothèque est fermée ?
+en	Studio session	Your podcast recording was moved from Tuesday to Friday. We reserved two microphones.	What day are we taping the audio interview now?	ar	إلى أي يوم تم تأجيل تسجيل البودكاست؟
+en	Expense claim	Finance approved the taxi fare but needs the original train receipt before processing the rest.	What proof is still missing for my travel reimbursement?	fr	Quel justificatif manque pour le remboursement de mon trajet en train ?
+en	Volunteer roster	Bring gloves to the riverside cleanup on Sunday. Bags and litter pickers will be provided.	What should I pack to help collect trash by the water?	ar	ماذا أحضر معي للمشاركة في تنظيف ضفة النهر؟
+en	Payment reminder	Invoice ZXQ938 for the conference booth is overdue. Please settle it before the exhibition.	Which booth payment is late?	fr	Quelle facture du salon professionnel reste à payer ?
+en	Workshop materials	The ceramics class includes clay and firing. Aprons are not supplied, so wear old clothes.	Do I need protective clothing for pottery?	ar	هل أحتاج إلى إحضار مئزر لدورة صناعة الفخار؟
+fr	Rendez-vous confirmé	Votre consultation chez le dentiste est prévue mardi à neuf heures. Apportez votre carte vitale.	Quand dois-je aller faire contrôler mes dents ?	en	When is my dental checkup?
+fr	Réservation à Lyon	Votre chambre sera disponible à partir de seize heures. Vous pouvez déposer vos bagages dès midi.	Puis-je laisser ma valise avant de récupérer ma chambre ?	ar	متى أستطيع ترك حقائبي في فندق ليون؟
+fr	Abonnement transport	Votre passe de bus expire fin mai. Rechargez-le à une borne pour continuer à voyager.	Comment prolonger la validité de ma carte de bus ?	en	Where can I renew my bus pass?
+fr	Colis en attente	Votre commande de café est arrivée au point relais. Munissez-vous d’une pièce d’identité pour la retirer.	Quel document montrer pour récupérer mon paquet de café ?	ar	ما الوثيقة المطلوبة لاستلام طرد القهوة؟
+fr	Sortie scolaire	La classe visitera le musée mercredi. Merci de signer l’autorisation parentale avant lundi.	Quelle est la date limite pour donner mon accord à la sortie ?	en	When must I sign the school museum permission slip?
+fr	Relevé annuel	L’attestation des intérêts de votre livret est disponible dans votre espace bancaire, rubrique documents fiscaux.	Où trouver mon justificatif pour déclarer les revenus de mon épargne ?	ar	أين أجد شهادة فوائد حساب التوفير للضرائب؟
+fr	Intervention réseau	La fibre sera coupée cette nuit entre une heure et trois heures pour des travaux dans votre quartier.	Pourquoi ma connexion internet risque-t-elle de tomber cette nuit ?	en	When will the neighborhood broadband be offline?
+fr	Réparation terminée	Votre vélo est prêt à l’atelier. Les freins ont été réglés et la chaîne changée.	Quels travaux ont été effectués sur ma bicyclette ?	ar	ما الذي استبدلته الورشة في دراجتي الهوائية؟
+fr	Cours de musique	Le professeur de piano est absent jeudi. La leçon sera rattrapée samedi matin.	Quand aura lieu le cours de clavier de remplacement ?	en	When is the makeup piano lesson?
+fr	Départ modifié	Le train pour Marseille partira de la voie sept au lieu de la voie trois. Horaire inchangé.	Sur quel quai attendre mon départ vers Marseille ?	ar	من أي رصيف ينطلق القطار إلى مرسيليا بعد التغيير؟
+fr	Dossier de location	Il manque votre dernière fiche de paie pour valider la candidature à l’appartement.	Quel document dois-je joindre pour louer le logement ?	en	Which salary document is missing for my apartment application?
+fr	Rencontre sportive	Le match de football est annulé à cause des fortes pluies. Les billets seront remboursés automatiquement.	Dois-je faire une demande pour récupérer le prix du stade ?	ar	هل سأسترد ثمن تذكرة المباراة التي ألغيت بسبب المطر؟
+ar	موعد العيادة	تم تقديم موعد فحص النظر إلى صباح الأحد. يرجى إحضار النظارات القديمة.	ماذا آخذ معي عند زيارة طبيب العيون؟	en	What should I bring to my eye exam?
+ar	تجديد جواز السفر	لاستلام جوازك الجديد أحضر الوصل الأصلي والجواز القديم إلى القنصلية.	ما المستندات اللازمة لأخذ وثيقة السفر الجديدة؟	fr	Quels papiers apporter au consulat pour retirer mon nouveau passeport ؟
+ar	فاتورة الكهرباء	آخر أجل لتسديد استهلاك الطاقة هو الخامس عشر من الشهر. يمكن الدفع عبر التطبيق.	متى ينتهي موعد دفع حساب الكهرباء؟	en	When is the power bill due?
+ar	تغيير الحجز	تأجلت رحلة العودة من الجزائر إلى مساء الجمعة بسبب الضباب. ستبقى التذكرة صالحة.	لماذا تغير توقيت طائرة الرجوع؟	fr	Pourquoi le vol retour depuis Alger a-t-il été retardé ?
+ar	دورة السباحة	تبدأ حصص الأطفال في المسبح البلدي يوم السبت. قبعة السباحة إلزامية.	ماذا يجب أن يرتدي الصغار أثناء التدريب في الماء؟	en	What must the kids wear at the municipal pool?
+ar	استرداد المبلغ	أعدنا ثمن الهاتف التالف إلى بطاقتك بعد استلام الجهاز من شركة الشحن.	هل تم تعويضي عن الجوال المعطل؟	fr	Le téléphone défectueux a-t-il été remboursé sur ma carte ?
+ar	طلب منحة	تم قبول ملف المنحة الجامعية مبدئيا. يرجى إرسال شهادة التسجيل قبل نهاية الأسبوع.	ما الورقة المتبقية للحصول على المساعدة الدراسية؟	en	What enrollment proof is needed for the scholarship?
+ar	صيانة المصعد	سيكون المصعد خارج الخدمة صباح الثلاثاء بسبب الفحص الدوري. يرجى استخدام الدرج.	متى سنضطر إلى صعود السلالم في المبنى؟	fr	Quand faudra-t-il prendre les escaliers pendant la maintenance ?
+ar	توصيل الطلب	سيتصل بك السائق قبل وصول الأثاث بساعة. يرجى التأكد من وجود شخص في المنزل.	متى يتصل بي من ينقل الخزانة والأريكة؟	en	How much notice will the furniture delivery driver give me?
+ar	بداية الفصل	تتوفر قائمة الكتب المدرسية في مكتب الإدارة. تبدأ الدراسة في العاشر من سبتمبر.	أين أجد أسماء الكتب المطلوبة للمدرسة؟	fr	Où récupérer la liste des manuels scolaires ?
+ar	تأمين السيارة	تنتهي صلاحية وثيقة تأمين سيارتك الشهر القادم. أرسل نسخة من رخصة القيادة للتجديد.	ما المطلوب لتمديد تغطية المركبة؟	en	What must I send to renew my car insurance?
+ar	دعوة للمقابلة	نرجو تأكيد حضورك لمقابلة العمل عبر الفيديو يوم الأربعاء. رابط الاجتماع مرفق أدناه.	كيف ستتم مقابلتي مع فريق التوظيف؟	fr	Est-ce que mon entretien d’embauche aura lieu en ligne ?

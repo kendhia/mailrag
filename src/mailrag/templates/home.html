@@ -1,0 +1,55 @@
+{% extends 'base.html' %}{% block content %}
+<small>Gmail archive{% if model %} · {{ model }}{% endif %}</small><h1>Search your mail</h1>
+<p>Describe what you remember, or enter a name, phrase or reference number.</p>
+<form id="mail-search" role="search" method="post" action="/#results">
+  <input name="q" value="{{ query }}" aria-label="Search mail" placeholder="When does my flight leave?" required maxlength="2000" autocomplete="off" {% if not count %}disabled{% endif %}>
+  <button type="submit" {% if not count %}disabled{% endif %}>Search</button>
+</form>
+<div class="search-tools">
+<details class="filters"><summary>Search filters &amp; examples</summary>
+<p><code>from:amazon after:2025-01-01 "refund"</code><br><code>to:"Alex Smith" before:2026-01-01 has:attachment sort:newest</code><br><code>train tickets group:thread</code></p>
+<p><code>(invoice OR receipt) AND filetype:pdf</code><br><code>domain:example.org -subject:promotion newer:30d</code><br><code>in:documents filename:report larger:1MB</code><br><code>is:bookmarked lang:fr year:2025</code></p><p>Try last month, l’année dernière or الشهر الماضي. Check the interpreted UTC dates above results. <a href="/docs#operators">All operators →</a></p><p>Use quotes for literal text in a passage. Dates use UTC, inclusive after and exclusive before. Add <code>sort:oldest</code>, <code>sort:newest</code> or <code>sort:relevance</code>. Filters alone show newest first. <code>has:no-attachment</code> excludes unknowns. Use <code>has:unknown</code> for older mail without attachment metadata.</p></details>
+{% if reader_enabled and count %}<form class="reader-link" method="post" action="/browse"><button>Browse archive →</button></form>{% endif %}
+<details id="sync-panel" class="sync" {% if not count %}open{% endif %}>
+<summary>{{ 'Gmail status' if sync.connected else 'Connect Gmail' }}</summary>
+<div class="sync-body">
+<small>Gmail · read only</small>
+<div class="stats"><span id="index-counts">{{ '{:,}'.format(count) }} messages &nbsp; · &nbsp; {{ '{:,}'.format(passages) }} passages</span> &nbsp; · &nbsp; Local inference</div>
+{% if sync.connected %}
+<h3>{{ sync.account }}</h3>
+{% if sync.takeout_since %}<p><b>Takeout mode</b> · Gmail sync covers recent and new mail. <a href="/docs#takeout">Import older mail from MBOX</a>.</p>{% endif %}
+<p id="phase" role="status">{{ sync.phase }}</p>
+<progress id="progress" hidden></progress><div id="last" class="stats"></div>
+<div class="stats" id="originals"></div>
+<p id="retry" hidden></p>
+<details id="diagnostics" hidden><summary>Sync diagnostics</summary>
+<dl class="metrics">
+<div><dt>Requests / sec · last 10s</dt><dd id="rps"></dd></div>
+<div><dt>Current cap / sec</dt><dd id="cap"></dd></div>
+<div><dt>Rate limits</dt><dd id="limits"></dd></div>
+<div><dt>Indexed · last 60s</dt><dd id="speed"></dd></div>
+<div><dt>Estimated time left</dt><dd id="eta"></dd></div>
+</dl>
+<b>Recent errors</b><ul id="errors"></ul><div class="stats">In memory since the worker started. Estimates use recent import speed and can change during throttling.</div>
+</details>
+<div class="actions"><form method="post" action="/gmail/sync"><button id="sync" {% if sync.running or sync.paused %}disabled{% endif %}>Sync now</button></form>
+<form id="sync-control" method="post" action="/gmail/{{ 'resume' if sync.paused else 'pause' }}"><button id="sync-toggle">{{ 'Resume sync' if sync.paused else 'Pause sync' }}</button></form>
+<a class="button" href="/gmail">Reconnect</a><form method="post" action="/gmail/disconnect"><button class="button">Disconnect</button></form></div>
+<details><summary>Pause or disconnect?</summary>Pause stops Gmail downloads after the current request or batch. It keeps your connection and progress until you resume, even after a restart. Search and local indexing can continue. Disconnect stops future imports and removes the local token. Your indexed mail stays here. Revoke the grant separately in your Google Account.</details>
+<script defer src="/static/progress.js"></script>
+{% else %}
+<h2>Connect your Gmail account</h2>
+<p>Index your mailbox, including Spam and Trash, then check for new messages every 10 minutes. Read-only access can’t send or modify mail. The private archive retains message originals, including attachments, even if you delete them in Gmail.</p>
+<a class="primary" href="/gmail">Connect Gmail →</a>
+{% endif %}
+</div></details>
+</div>
+<div id="search-status" role="status" aria-live="polite"></div>
+{% include 'results.html' %}
+<script defer src="/static/search.js"></script>
+{% if not count and not sync.connected %}
+<section><small>Large mailbox?</small><h2>Import older mail with Google Takeout</h2>
+<p>Connect Gmail first. After the first batch is indexed, <a href="/docs#takeout">enable Takeout mode</a> before requesting your export. The protected importer adds the archive to this app while Gmail sync keeps up with new messages.</p>
+<p>The standalone command-line index is separate. Mail added there won’t appear in this web app.</p></section>
+{% endif %}
+{% endblock %}

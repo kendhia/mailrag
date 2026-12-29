@@ -1,0 +1,5 @@
+{% extends 'base.html' %}{% block title %}Passage focus{% endblock %}{% block content %}
+<small>Local sentence comparison</small><h1>Passage focus</h1><h3 class="file-title" dir="auto">{{ subject }}</h3><p>Highlighted sentence: closest meaning among up to eight candidates. Verify the context, especially amounts and dates.</p>
+<section>{% for sentence in sentences %}<p dir="auto">{% if loop.index0==winner %}<mark>{{ sentence }}</mark>{% else %}{{ sentence|emphasize(terms) }}{% endif %}</p>{% endfor %}
+{% if facts %}<small>Numbers and references</small><p>{{ facts|join(' · ') }}</p>{% endif %}
+<form method="post" action="/read#match" class="reader-link"><input type="hidden" name="passage" value="{{ part }}"><button name="key" value="{{ key }}">Check original →</button></form></section>{% endblock %}

@@ -1,0 +1,10 @@
+.integrations{max-width:760px;margin:2rem auto;overflow-wrap:anywhere}
+.integrations form,.integrations article{display:block;border:0;box-shadow:none;margin:0;padding:0}
+.integrations :is(summary,button){cursor:pointer;font-weight:650}
+.integrations label,.integrations article{display:block;padding:.65rem 0;border-bottom:1px solid #dce4dd}
+.integrations fieldset{margin:1rem 0;border:1px solid #dce4dd;border-radius:.7rem;min-width:0}
+.integrations :is(select,input:not([type=checkbox]),button){padding:.6rem;border:1px solid #a9c4b9;border-radius:.4rem;font:inherit;max-width:100%}
+.integrations input[type=checkbox]{width:1rem;height:1rem;accent-color:#155e50}
+.integrations button{background:#155e50;color:white;margin-top:.7rem}
+.integrations button[value=revoke]{background:#8a382e}
+.integrations .secret{display:block;background:#edf5eb;padding:1rem;user-select:all}

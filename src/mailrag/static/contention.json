@@ -1,0 +1,144 @@
+{
+  "before": {
+    "n": 10,
+    "median_ms": 181.4,
+    "p95_ms": 199.1
+  },
+  "after": {
+    "n": 10,
+    "median_ms": 180.0,
+    "p95_ms": 193.9
+  },
+  "rows": [
+    {
+      "batch": 1,
+      "passages_s": 8.17,
+      "runs_s": [
+        8.23,
+        8.11
+      ],
+      "gpu_request": {
+        "n": 64,
+        "median_ms": 118.7,
+        "p95_ms": 143.6
+      },
+      "cpu_query": {
+        "n": 16,
+        "median_ms": 238.8,
+        "p95_ms": 274.3
+      },
+      "min_cosine": 1.0
+    },
+    {
+      "batch": 2,
+      "passages_s": 9.17,
+      "runs_s": [
+        9.25,
+        9.09
+      ],
+      "gpu_request": {
+        "n": 32,
+        "median_ms": 204.3,
+        "p95_ms": 346.6
+      },
+      "cpu_query": {
+        "n": 15,
+        "median_ms": 239.9,
+        "p95_ms": 287.0
+      },
+      "min_cosine": 0.999924
+    },
+    {
+      "batch": 4,
+      "passages_s": 9.34,
+      "runs_s": [
+        9.3,
+        9.38
+      ],
+      "gpu_request": {
+        "n": 16,
+        "median_ms": 421.5,
+        "p95_ms": 516.2
+      },
+      "cpu_query": {
+        "n": 14,
+        "median_ms": 247.2,
+        "p95_ms": 280.3
+      },
+      "min_cosine": 0.999924
+    },
+    {
+      "batch": 8,
+      "passages_s": 9.57,
+      "runs_s": [
+        9.63,
+        9.5
+      ],
+      "gpu_request": {
+        "n": 8,
+        "median_ms": 823.8,
+        "p95_ms": 901.8
+      },
+      "cpu_query": {
+        "n": 14,
+        "median_ms": 265.3,
+        "p95_ms": 300.2
+      },
+      "min_cosine": 0.999932
+    }
+  ],
+  "scheduling": {
+    "before": {
+      "n": 10,
+      "median_ms": 179.0,
+      "p95_ms": 204.4
+    },
+    "after": {
+      "n": 10,
+      "median_ms": 176.9,
+      "p95_ms": 181.3
+    },
+    "rows": [
+      {
+        "batch": 2,
+        "policy": "continuous",
+        "passages_s": 9.22,
+        "runs_s": [
+          9.08,
+          9.38
+        ],
+        "gpu_request": {
+          "n": 32,
+          "median_ms": 207.2,
+          "p95_ms": 247.0
+        },
+        "cpu_query": {
+          "n": 15,
+          "median_ms": 237.1,
+          "p95_ms": 260.7
+        },
+        "min_cosine": 1.0
+      },
+      {
+        "batch": 2,
+        "policy": "yield",
+        "passages_s": 5.46,
+        "runs_s": [
+          5.4,
+          5.52
+        ],
+        "gpu_request": {
+          "n": 32,
+          "median_ms": 304.1,
+          "p95_ms": 332.8
+        },
+        "cpu_query": {
+          "n": 20,
+          "median_ms": 186.6,
+          "p95_ms": 235.4
+        },
+        "min_cosine": 1.0
+      }
+    ]
+  }
+}

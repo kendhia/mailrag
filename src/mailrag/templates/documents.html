@@ -1,0 +1,17 @@
+{% extends 'base.html' %}{% block title %}Documents{% endblock %}
+{% block content %}
+<small>Attachment library</small><h1>Documents</h1>
+{% if empty %}<section><h2>No catalog yet</h2><p>Attachment processing is optional. An administrator can run the offline scan without rebuilding email search.</p></section>
+{% elif problem %}<p role="alert">{{ problem }}</p><a href="/documents">Back to documents</a>
+{% else %}
+<p>{{ '{:,}'.format(stats.files) }} unique files · {{ '{:,}'.format(stats.copies) }} email attachments · {{ '{:,}'.format(stats.ready) }} with text</p>
+<div class="stats">{{ stats.scanned }} originals checked · {{ stats.skipped }} skipped messages · {{ stats.ocr }} OCR sections · {% if vectors is none %}Semantic index unavailable{% else %}{{ '{:,}'.format(vectors) }} semantic passages{% endif %}</div>
+<form action="/documents" method="post" class="file-filter">
+<input type="search" aria-label="Filename or keywords" placeholder="Filename or keywords" name="q" value="{{ query }}" maxlength="2000">
+<select name="kind" aria-label="File type"><option value="">All types</option>{% for k in kinds %}<option value="{{ k }}" {% if k==kind %}selected{% endif %}>{{ k|upper }}</option>{% endfor %}</select>
+<select name="state" aria-label="Processing status"><option value="">All statuses</option>{% for s in states %}<option value="{{ s }}" {% if state==s %}selected{% endif %}>{{ s|capitalize }}</option>{% endfor %}</select><button>Filter</button></form>
+<div class="stats">Find words in the same section, quote a phrase or use mail filters such as <code>from:</code> and <code>after:</code>. Use <a href="/">Search</a> for meaning across mail and documents.</div>
+<h2>{{ total }} {{ 'file' if total==1 else 'files' }} · Page {{ page+1 }}</h2>
+{% for file in items %}{% include 'document_card.html' %}{% endfor %}
+{% if page or more %}<form class="reader-link" method="post" action="/documents"><input type="hidden" name="q" value="{{ query }}"><input type="hidden" name="state" value="{{ state }}"><input type="hidden" name="kind" value="{{ kind }}">{% if page %}<button name="page" value="{{ page-1 }}">Previous</button>{% endif %}{% if more %}<button name="page" value="{{ page+1 }}">Next</button>{% endif %}</form>{% endif %}
+{% endif %}{% endblock %}

@@ -1,0 +1,26 @@
+nav{height:auto;min-height:76px;flex-wrap:wrap;padding:12px 0}
+.navlinks{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.navlinks a{padding:7px 10px;border-radius:8px;text-decoration:none;font-size:14px;font-weight:600}
+.navlinks a:hover,.navlinks [aria-current]{background:#e4f1ea;color:#103f36}
+.roadmap-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.roadmap-links a{padding:6px 12px;border-radius:8px;background:#e4f1ea;font-size:14px;font-weight:600;text-decoration:none}
+.roadmap-links a:hover,.roadmap-links a:focus-visible{text-decoration:underline}
+section:target{scroll-margin-top:20px;border-color:#126655}
+@media(max-width:760px){header nav{justify-content:center}.navlinks{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;width:100%}}
+.flow{margin:26px auto 0;max-width:580px;text-align:center;font-size:14px;color:#40615a}
+.flow b{display:block;font-size:16px;color:#173e35;line-height:1.4;margin-bottom:3px}
+.flow .pair,.scoregrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.flow .pair div,.flow .node{background:#eff6f0;border:1px solid #d0e3d8;border-radius:14px;padding:14px 8px}
+.flow .node{background:#155e50;color:#d4ebe4}.flow .node b{color:white}
+.flow .pair .private{background:#fff6e8;border-color:#f4debb;color:#835821}
+.flow .down{font-size:23px;line-height:1.6;color:#146959}.flow .right{margin-left:51%}
+figcaption{margin-top:18px;text-align:left;color:#587069}
+.scroll{overflow-x:auto;margin:20px 0}
+table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
+th,td{padding:10px 12px;text-align:right;border-bottom:1px solid #e2e7df}
+th:first-child{text-align:left;padding-left:0}thead{color:#49645b}
+.scoregrid{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:22px}
+.scoregrid div{padding:15px;border-radius:12px;background:#edf5f0;font-size:14px;color:#31544a}
+.scoregrid strong{display:block;font-size:25px;font-weight:650;letter-spacing:-1px}
+.scoregrid meter{display:block;width:100%;height:16px;accent-color:#155e50}
+@media(max-width:640px){nav{justify-content:center;gap:6px}.navlinks{width:100%;justify-content:space-between}.navlinks a{font-size:clamp(11px,3.2vw,14px);padding:6px 3px}.scoregrid{grid-template-columns:1fr}.flow b{font-size:14px}.flow{font-size:13px}.scoregrid strong{display:inline;margin-left:10px}}

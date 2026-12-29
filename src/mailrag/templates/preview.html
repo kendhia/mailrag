@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block title %}Preview attachment{% endblock %}
+{% block content %}
+<div class="reader"><small>Attachment preview · {{ '{:,}'.format(size) }} bytes</small>
+<h1 dir="auto">{{ name }}</h1>
+<div class="reader-actions"><form method="post" action="/read"><input type="hidden" name="key" value="{{ row.digest }}"><button>← Back to message</button></form>
+<form method="post" action="/attachment"><input type="hidden" name="key" value="{{ row.digest }}"><input type="hidden" name="part" value="{{ part }}"><button name="action" value="download">Download file</button></form></div>
+<section>{% if image %}<img class="preview" alt="Attachment preview" src="{{ image }}">
+{% elif text is not none %}{% if size>65536 %}<p class="stats">Showing the first 64 KiB only.</p>{% endif %}<div class="plain" dir="auto">{{ text }}</div>
+{% else %}<p>Preview unavailable. Only plain text and JPEG or PNG images up to 5 MiB are supported.</p>{% endif %}</section></div>
+{% endblock %}

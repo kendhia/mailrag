@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% block title %}Archive dashboard{% endblock %}
+{% macro number(value) %}{{ '{:,}'.format(value) if value is number else '—' }}{% endmacro %}
+{% block content %}
+<small>Local vault · <a href="/dashboard">Refresh</a></small>
+<h1>Archive dashboard</h1>
+<p><a href="/analytics">Explore activity, contacts and storage →</a></p>
+<div id="overview" aria-live="polite">
+{% if not stats %}
+<section><h2>Sync worker unavailable</h2><p>Archive metrics are temporarily unavailable. This can happen during Gemma catch-up. <a href="/">Search the current index</a>.</p></section>
+{% else %}
+{% set job = stats.job %}
+<section><small>Original messages</small>
+<h2>{% if stats.coverage is defined %}{{ stats.coverage }}% saved{% else %}Coverage unavailable{% endif %}</h2>
+{% if stats.coverage is defined %}<progress max="{{ stats.indexed }}" value="{{ stats.originals }}" aria-label="Indexed mail with saved originals"></progress>{% endif %}
+<div class="scoregrid"><div>Indexed<strong>{{ number(stats.indexed) }}</strong></div><div>Originals<strong>{{ number(stats.originals) }}</strong></div><div>Passages only<strong>{{ number(stats.missing) }}</strong></div></div>
+<p>Awaiting passage refresh: <b>{{ number(stats.pending) }}</b> · Attachment status known: <b>{{ number(stats.classified) }}</b></p>
+<p class="stats">Coverage measures saved MIME copies of indexed messages, not the percentage of Gmail downloaded. A saved original can still be waiting for Gemma.</p></section>
+<section class="sync"><small>Google Takeout · offline</small>
+{% if job %}<h2>{{ job.phase }}{% if job.percent is not none %} · {{ job.percent }}% read{% endif %}</h2>
+{% if job.percent is not none %}<progress max="100" value="{{ job.percent }}" aria-label="MBOX bytes read"></progress>{% endif %}
+<p>{{ number(job.processed) }} checked · {{ job.per_minute }} messages/min{% if job.eta_minutes is not none %} · ~{{ job.eta_minutes }} min to read the file{% endif %}</p>
+<div class="scoregrid"><div>New<strong>{{ number(job.added) }}</strong></div><div>Recovered<strong>{{ number(job.recovered) }}</strong></div><div>Re-embedded<strong>{{ number(job.refreshed) }}</strong></div></div>
+<p>Duplicates: {{ number(job.duplicates) }} · Unparseable: {{ number(job.invalid) }} · Worker RAM at last update: {{ job.worker_mib }} MiB</p>
+{% if job.phase in ['Importing','Refreshing','Paused'] %}
+<div class="actions"><form method="post" action="/gmail/job-{{ 'resume' if job.phase == 'Paused' else 'pause' }}"><button>{{ 'Resume' if job.phase == 'Paused' else 'Pause' }} reconciliation</button></form>
+<form method="post" action="/gmail/job-cancel"><button class="button">Cancel reconciliation</button></form></div>
+<p class="stats">Controls take effect between batches. Cancelling keeps committed work. Rerun the same import to continue. File progress is not embedding progress.</p>
+{% endif %}
+{% else %}<h2>No reconciliation report yet</h2>{% endif %}
+<p class="stats">Latest reconciliation run, one MBOX at a time. <a href="/docs#takeout">How to recover older mail →</a></p></section>
+<section class="sync"><small>Gmail · {{ 'recent messages' if stats.takeout_since else 'full mailbox' }}</small><h2>{{ stats.phase }}</h2>
+<p>{{ number(stats.speed) }} indexed in the last minute{% if stats.eta %} · ~{{ (stats.eta / 60)|round|int }} min left{% endif %}</p>
+{% if stats.connected %}<form method="post" action="/gmail/{{ 'resume' if stats.paused else 'pause' }}"><button>{{ 'Resume' if stats.paused else 'Pause' }} Gmail sync</button></form>{% endif %}
+<p class="stats">Gmail downloads and local reconciliation are independent.</p></section>
+<section><small>Storage &amp; memory</small><h2>{{ stats.model|default('No active model') }}</h2>
+{% if stats.dimensions %}<p>{{ number(stats.passages) }} passages · {{ stats.dimensions }} dimensions each</p>{% endif %}
+<div class="scroll"><table><thead><tr><th>Disk</th><th>MiB</th></tr></thead><tbody><tr><th>Active index</th><td>{{ stats.index_mib }}</td></tr><tr><th>Private archive</th><td>{{ stats.originals_mib }}</td></tr></tbody></table></div>
+<p>Process RAM: search {{ search_mib }} MiB · sync {{ stats.sync_mib }} MiB.</p><p class="stats">Resident memory includes application and model allocations. Disk totals exclude model files, snapshots, temporary files and backups.</p></section>
+{% endif %}
+</div><p class="stats" id="freshness">Checks for updates every 15 seconds.</p><script defer src="/static/dashboard.js"></script>
+{% endblock %}

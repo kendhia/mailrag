@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+{% block title %}Analytics{% endblock %}
+{% macro num(value) %}{{ '{:,}'.format(value) }}{% endmacro %}
+{% macro size(n) %}{% if n >= 1048576 %}{{ '%.1f'|format(n/1048576) }} MiB{% elif n>=1024 %}{{ '%.1f'|format(n/1024) }} KiB{% else %}{{ n }} B{% endif %}{% endmacro %}
+{% macro fields(kind) %}<input type="hidden" name="kind" value="{{ kind }}"><input type="hidden" name="year" value="{{ year }}">{% endmacro %}
+{% macro ranking(kind, title, limit=8) %}
+{% set data=report.groups[kind] %}
+<h3>{{ title }}</h3>
+{% if data %}<form class="ranking" method="post" action="/analytics/messages">{{ fields(kind) }}
+{% set top=data.most_common(limit) %}{% for label,n in top %}<button name="value" value="{{ label }}"><bdi>{{ label }}</bdi><meter min="0" max="{{ top[0][1] }}" value="{{ n }}" aria-hidden="true"></meter><strong>{{ num(n) }}</strong></button>{% endfor %}
+</form>{% else %}<p class="stats">No matches for this period.</p>{% endif %}
+{% endmacro %}
+{% block content %}
+<div class="analytics">
+<small>Local archive · {{ year or 'All years' }}</small>
+<h1>Mail activity</h1>
+{% if not report.years %}<section><h2>No indexed mail yet</h2><p>Analytics will appear once your first messages are indexed. <a href="/dashboard">Check import status →</a></p></section>
+{% else %}
+<form class="choose-year" method="post" action="/analytics">
+<label for="year">Time range</label><select name="year" id="year"><option value="">All years</option>{% for y in report.years|sort(reverse=true) %}<option value="{{ y }}" {% if year==y %}selected{% endif %}>{{ 'Unknown date' if y=='Unknown' else y }}</option>{% endfor %}</select><button>Apply</button>
+</form>
+<div class="scoregrid"><div>Messages<strong>{{ num(report.total) }}</strong></div><div>Active days<strong>{{ num(report.days) }}</strong></div><div>Sender addresses<strong>{{ num(report.senders) }}</strong></div></div>
+{% if report.first %}<form class="span-dates" method="post" action="/analytics/messages">{{ fields('day') }}First day <button name="value" value="{{ report.first }}">{{ report.first }}</button> · Last day <button name="value" value="{{ report.last }}">{{ report.last }}</button> UTC</form>{% endif %}
+<section><small>01 / History</small><h2>Messages by year</h2>
+<form class="ranking yearly" method="post" action="/analytics">
+{% for y,n in report.years|dictsort(reverse=true) %}<button name="year" value="{{ y }}" {% if year==y %}aria-current="true"{% endif %}><bdi>{{ y }}</bdi><meter value="{{ n }}" max="{{ report.years.most_common(1)[0][1] }}" aria-hidden="true"></meter><strong>{{ num(n) }}</strong></button>{% endfor %}
+</form>
+<p class="stats">Select a year to filter the whole report. Dates use the message’s Date header in UTC, not the import date. Undated mail appears under Unknown.</p></section>
+{% if report.months %}<section><small>02 / Activity calendar</small><h2>{{ report.calendar_year }} by day</h2>
+<p class="stats">{% if not year %}Showing the most recent year. {% endif %}Choose a month or colored day to read the messages. Darker squares indicate busier days.</p>
+<form class="heat-controls" id="days" method="post" action="/analytics/messages">{{ fields('day') }}</form>
+<form class="heat-controls" id="months" method="post" action="/analytics/messages">{{ fields('month') }}</form>
+<div class="scroll"><div class="heatmap">
+<div class="heat-row"><span></span>{% for day in range(1,32) %}<span>{{ day if day in [1,5,10,15,20,25,31] else '' }}</span>{% endfor %}<span>Total</span></div>
+{% for label,month,cells,total in report.months %}<div class="heat-row">
+<button form="months" name="value" value="{{ month }}" {% if not total %}disabled{% endif %} aria-label="{{ label }}: {{ total }} messages">{{ label }}</button>
+{% for day,n,level in cells %}{% if n %}<button form="days" name="value" value="{{ day }}" class="tile l{{ level }}" title="{{ day }} · {{ num(n) }} messages" aria-label="{{ day }}: {{ n }} messages"></button>{% else %}<span class="tile" title="{{ day }} · No mail"></span>{% endif %}{% endfor %}
+{% for unused in range(31-cells|length) %}<span></span>{% endfor %}<span>{{ num(total) }}</span></div>{% endfor %}
+</div></div>
+<div class="heat-legend">Less{% for level in range(5) %}<span class="tile l{{ level }}"></span>{% endfor %}More</div></section>{% endif %}
+<section><small>03 / Correspondence</small><h2>People and organizations</h2>
+<p class="stats">Counts use the first recognizable address in From or To. A domain can represent a provider rather than an organization. Select any row to browse its messages.</p>
+{{ ranking('sender','Top senders') }}{{ ranking('recipient','Top recipients') }}{{ ranking('domain','Sender domains') }}
+</section>
+<section><small>04 / Patterns</small><h2>Languages and newsletters</h2>
+{{ ranking('hint','Language estimates') }}
+<p class="stats">Local rules count common English and French words or Arabic characters. They use subjects alone until a message has been scanned, then include a short body sample. Mixed or short text can be uncertain. Arabic script does not always mean Arabic.</p>
+{{ ranking('list','Likely mailing lists') }}
+<p class="stats">{{ num(report.listed) }} possible list messages. Scanned mail uses List-ID or List-Unsubscribe headers. Otherwise we look for “newsletter” in the sender or subject. This is not proof of an active subscription.</p></section>
+<section><small>05 / Files</small><h2>Attachments and storage</h2>
+{{ ranking('attachment','Messages by attachment status') }}
+<p class="stats">Unknown means no attachment metadata was recorded. {{ num(report.scanned) }} of {{ num(report.total) }} messages in this period have a detailed inventory.</p>
+{% if report.scanned %}<p>Stored MIME in scanned messages: <b>{{ size(report.raw_bytes) }}</b>. Attachments are included in that figure, not additional disk use.</p>
+{% if report.counts %}<form class="file-rank" method="post" action="/analytics/messages">{{ fields('files') }}
+<div class="scroll"><table><thead><tr><th>File type</th><th>Files</th><th>Messages</th><th>Decoded size</th></tr></thead><tbody>
+{% for kind,n in report.sizes.most_common() %}<tr><th><button name="value" value="{{ kind }}">{{ kind }}</button></th><td>{{ num(report.counts[kind]) }}</td><td>{{ num(report.groups.files[kind]) }}</td><td>{{ size(n) }}</td></tr>{% endfor %}
+</tbody></table></div></form>{% endif %}{% endif %}
+{% if report.scanned < report.total %}<details><summary>How to fill in missing file details</summary><p>After imports finish, run this optional local scan in a private terminal. It reads original messages without changing the index. Rerunning skips completed records.</p><pre>sudo bash deploy/analytics.sh</pre></details>{% endif %}
+<h3>Whole vault · all years</h3>
+{% if storage.index_mib is defined %}<p>Search index: <b>{{ storage.index_mib }} MiB</b> · Private archive: <b>{{ storage.originals_mib }} MiB</b></p>{% else %}<p>Storage totals are unavailable while the sync worker is offline.</p>{% endif %}
+<p class="stats">Database sizes exclude models, snapshots, inventory and temporary files. <a href="/dashboard">See operational dashboard →</a></p>
+</section>
+{% endif %}
+</div>
+{% endblock %}

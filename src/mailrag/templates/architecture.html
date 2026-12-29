@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+{% block title %}Architecture{% endblock %}
+{% block content %}
+<small>System design · web vault</small>
+<h1>Where your mail goes</h1>
+<p>Sync talks to Google. Search ranks local passages. A third, offline service opens individual originals on request.</p>
+<section>
+  <small>01 / Data flow</small><h2>From inbox to result</h2>
+  <figure class="flow" aria-label="Two mail sources feed local processing. Search can only read the derived index.">
+    <div class="pair"><div><b>Gmail API</b>Read-only sync</div><div><b>Takeout MBOX</b>Offline import</div></div>
+    <div class="down" aria-hidden="true">↓</div>
+    <div class="node"><b>Parse and deduplicate</b>Sync account · local inference</div>
+    <div class="down" aria-hidden="true">↙ &nbsp; ↘</div>
+    <div class="pair"><div class="private"><b>Private archive</b>Original MIME + text<br>Not read by search</div><div><b>Search index</b>Passages + vectors<br>SQLite FTS5</div></div>
+    <div class="down" aria-hidden="true">↓ &nbsp; ↓</div>
+    <div class="pair"><div><b>Offline reader</b>Selected message or file</div><div><b>Retrieval</b>Keywords + vectors</div></div>
+    <div class="down" aria-hidden="true">↘ &nbsp; ↙</div>
+    <div class="node"><b>Search service</b>Read-only index · local query embedding</div>
+    <div class="down" aria-hidden="true">↕</div>
+    <div class="pair"><div><b>Local browser</b>Loopback :8791</div><div><b>Remote browser</b>Tailscale HTTPS :8446</div></div>
+    <figcaption>Sync status and controls travel separately over a restricted Unix socket. Source bytes are stored separately from search vectors.</figcaption>
+  </figure>
+</section>
+<section>
+  <small>02 / Trust boundaries</small><h2>What can each service see?</h2>
+  <h3>Sync and import</h3>
+  <p><code>mailrag-sync</code> uses <a href="https://developers.google.com/workspace/gmail/api/auth/scopes" rel="noreferrer">Gmail’s read-only scope</a>. It can download mail, including attachments, but cannot send or delete mail with that scope. It tracks Gmail history and checks for additions every ten minutes. This interval is a Mailrag setting, not a Google requirement.</p>
+  <p>The archive stores new MIME originals and extracted text. Deleting a message in Gmail does not erase its local copies. The separate Takeout importer runs without network access.</p>
+  <h3>Offline embedding service</h3>
+  <p>Mailrag sends passage text or queries to <code>mailrag-embed</code> over a restricted Unix socket. The worker has no vault mount or internet access. It owns a private llama.cpp socket and runs one query or up to two passages at a time. A Vulkan failure retries on CPU using the same verified GGUF. No model is fetched at runtime.</p>
+  <h3>Offline reader</h3>
+  <p><code>mailrag-reader</code> runs under the sync account with a separate, read-only view of the archive, no Gmail credentials in its vault mount and no internet access. A restricted Unix socket accepts only a message digest and, for attachments, a part number. The authenticated web process is trusted to authorize these requests. It cannot directly open the original database.</p>
+  <h3>Optional document processing</h3>
+  <p>The offline catalog worker hashes decoded bytes and keeps each email and MIME part association. A disposable bubblewrap sandbox receives one file without the archive, credentials or sockets. Structured sections and SQLite FTS5 commit per file. A separate embedding pass reads only the derived store and uses the existing Q8_0 service. It writes a model-specific index checked against the catalog identity.</p>
+  <p>Search reads derived data, not original attachments. Mail and files share a query vector but rank separately. The <a href="/documents">document browser</a> links each copy to the authenticated reader. These manual jobs are independent of Gmail sync and analytics.</p>
+  <h3>Local discovery and library</h3>
+  <p>The search process reuses existing embeddings for neighbors. It can compare a passage’s sentences on request. The document scan caches up to 256 MiB of vectors and positions per application; larger indexes stream in blocks. The tested <a href="/benchmarks#rerank">rerankers</a> are not part of live retrieval.</p>
+  <p>Mail remains read-only for search. Its separate owner-only state directory contains saved queries, labels, stable source identifiers and bookmarked excerpts. These are sensitive plaintext, not Gmail changes. Library writes require authenticated, same-origin POST requests.</p>
+  <h3>Optional application access</h3>
+  <p>REST and MCP share the search service, vector cache and permission checks. They accept scoped application tokens, never browser credentials. No additional listener or external inference is involved. Authorize clients on the local web interface only. Each token is bound to one route: local or the configured Tailscale owner. The search account stores token hashes, grants and a limited activity history in a separate database under its private Library directory.</p>
+  <p>Only requested, permitted fields leave the server. Even search IDs reveal matches; excerpts may include entire short messages. Trust each client and its downstream processing. No API operation writes mail, invokes Gmail controls, fetches URLs or downloads raw files.</p>
+  <h3>Local analytics</h3>
+  <p><a href="/analytics">Analytics</a> groups indexed metadata in memory. A separate optional worker can measure file sizes and classify mailing-list headers without network access. It reads the archive through a read-only mount and writes a separate statistics database, not search vectors. The web app never parses raw originals to draw charts.</p>
+  <h3>Search and browser</h3>
+  <p><code>mailrag-search</code> has no direct internet access. It receives two listening sockets from systemd. Browser pages require a password. Remote requests also require the configured owner’s <a href="https://tailscale.com/docs/features/tailscale-serve#identity-headers" rel="noreferrer">Tailscale identity</a> on the proxy listener, port 8792. Never publish the local listener through a proxy.</p>
+  <p>Search results, opened emails and requested files travel to the authenticated browser. Administrators and authenticated devices must be trusted. The databases are plaintext; use disk encryption and protect backups. The network-enabled sync service does not have an OS-level destination allowlist.</p>
+</section>
+<section>
+  <small>03 / Search pipeline</small><h2>Why a result ranks highly</h2>
+  <p>Mailrag combines the subject, sender and body. Q8_0 uses 192 tokens including the prompt and a 48-token overlap. EmbeddingGemma produces 768 numbers per passage.</p>
+  <p>For “When does my plane leave?”, a vector comparison can match “Flight departure: 14:30.” For an invoice number, <a href="https://www.sqlite.org/fts5.html" rel="noreferrer">SQLite FTS5</a> helps identify the exact text. Q8_0 ranks by cosine similarity with FP16 storage, norm correction and FP32 accumulation. It prioritizes a single letter-and-digit reference with at least four digits when FTS5 identifies just one email. Other queries keep semantic order. Each email contributes its best passage. Scores are not probabilities.</p>
+  <p>The exact scan grows with passage count. Each 100,000 FP16 vectors require about 146 MiB, excluding text and metadata.</p>
+  <p><a href="/docs">Full implementation and import guide →</a></p>
+</section>
+<section>
+  <small>04 / Model cards</small><h2>Production versus experiments</h2>
+  <p>These are the publishers’ model specifications, not measured search quality. The vault uses EmbeddingGemma. MiniLM and Qwen are benchmark comparisons only. The benchmark uses short messages and does not test maximum context length.</p>
+  <div class="scroll"><table><thead><tr><th>Model card</th><th>Vector size tested</th><th>Context</th></tr></thead><tbody>
+    <tr><th><a href="https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2" rel="noreferrer">MiniLM-L6-v2</a> · benchmark</th><td>384</td><td>256 default</td></tr>
+    <tr><th><a href="https://huggingface.co/Qwen/Qwen3-Embedding-0.6B" rel="noreferrer">Qwen3-Embedding-0.6B</a></th><td>1,024</td><td>32K</td></tr>
+    <tr><th><a href="https://huggingface.co/google/embeddinggemma-300m" rel="noreferrer">EmbeddingGemma-300M</a></th><td>768</td><td>2,048</td></tr>
+  </tbody></table></div>
+  <p>Changing models requires a separate index, even if both vector sizes match. The profile records the weights, revision, dimensions, chunking and text-processing settings. No benchmark can switch the live model.</p>
+  <a class="primary" href="/benchmarks">Compare local measurements →</a>
+</section>
+<section><small>05 / Further reading</small><h2>Check the sources</h2>
+<ul>
+<li>Google: <a href="https://developers.google.com/workspace/gmail/api/guides/sync" rel="noreferrer">full and partial synchronization</a> and <a href="https://developers.google.com/workspace/gmail/api/guides/handle-errors" rel="noreferrer">quota errors and retries</a>.</li>
+<li>Retrieval: <a href="https://www.sbert.net/examples/sentence_transformer/applications/semantic-search/README.html" rel="noreferrer">Sentence Transformers semantic search</a> and <a href="https://arxiv.org/abs/2210.07316" rel="noreferrer">the MTEB benchmark paper</a>.</li>
+<li>Model research: <a href="https://arxiv.org/abs/2506.05176" rel="noreferrer">Qwen3 Embedding</a> and <a href="https://arxiv.org/abs/2509.20354" rel="noreferrer">EmbeddingGemma</a>.</li>
+<li>Runtime and isolation: <a href="https://github.com/ggml-org/llama.cpp" rel="noreferrer">llama.cpp</a> and <a href="https://www.freedesktop.org/software/systemd/man/latest/systemd.exec.html" rel="noreferrer">systemd sandboxing</a>.</li>
+</ul><p class="stats">External references open only when selected. This page loads no third-party scripts, fonts, or diagrams.</p></section>
+{% endblock %}

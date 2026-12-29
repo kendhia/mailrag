@@ -1,0 +1,282 @@
+{
+  "F16": {
+    "file_mib": 593.1,
+    "first": 71,
+    "top5": 72,
+    "mrr": 0.99306,
+    "changed": 0,
+    "mean_cosine": 1.0,
+    "min_cosine": 1.0,
+    "storage": [
+      {
+        "format": "float32",
+        "bytes": 3072,
+        "first": 71,
+        "top5": 72,
+        "mrr": 0.99306,
+        "changed": 0,
+        "min_cosine": 1.0
+      },
+      {
+        "format": "float16",
+        "bytes": 1536,
+        "first": 71,
+        "top5": 72,
+        "mrr": 0.99306,
+        "changed": 0,
+        "min_cosine": 0.9999999
+      },
+      {
+        "format": "int8",
+        "bytes": 772,
+        "first": 71,
+        "top5": 72,
+        "mrr": 0.99306,
+        "changed": 0,
+        "min_cosine": 0.9999462
+      }
+    ],
+    "runs": [
+      {
+        "extended_s": 15.27,
+        "first": 71,
+        "top5": 72,
+        "query_ms": 16.69,
+        "docs_s": 77.36,
+        "server_peak_mib": 160.9
+      },
+      {
+        "extended_s": 15.21,
+        "first": 71,
+        "top5": 72,
+        "query_ms": 16.73,
+        "docs_s": 77.39,
+        "server_peak_mib": 155.1
+      }
+    ]
+  },
+  "Q8_0": {
+    "file_mib": 318.1,
+    "first": 71,
+    "top5": 72,
+    "mrr": 0.99306,
+    "changed": 0,
+    "mean_cosine": 0.999795,
+    "min_cosine": 0.999576,
+    "storage": [
+      {
+        "format": "float32",
+        "bytes": 3072,
+        "first": 71,
+        "top5": 72,
+        "mrr": 0.99306,
+        "changed": 0,
+        "min_cosine": 1.0
+      },
+      {
+        "format": "float16",
+        "bytes": 1536,
+        "first": 71,
+        "top5": 72,
+        "mrr": 0.99306,
+        "changed": 0,
+        "min_cosine": 0.9999999
+      },
+      {
+        "format": "int8",
+        "bytes": 772,
+        "first": 71,
+        "top5": 72,
+        "mrr": 0.99306,
+        "changed": 0,
+        "min_cosine": 0.9999451
+      }
+    ],
+    "runs": [
+      {
+        "extended_s": 16.27,
+        "first": 71,
+        "top5": 72,
+        "query_ms": 15.55,
+        "docs_s": 80.81,
+        "server_peak_mib": 155.4
+      },
+      {
+        "extended_s": 16.47,
+        "first": 71,
+        "top5": 72,
+        "query_ms": 15.69,
+        "docs_s": 82.86,
+        "server_peak_mib": 155.2
+      }
+    ]
+  },
+  "Q6_K": {
+    "file_mib": 252.0,
+    "first": 71,
+    "top5": 72,
+    "mrr": 0.99306,
+    "changed": 0,
+    "mean_cosine": 0.998809,
+    "min_cosine": 0.997275,
+    "storage": [
+      {
+        "format": "float32",
+        "bytes": 3072,
+        "first": 71,
+        "top5": 72,
+        "mrr": 0.99306,
+        "changed": 0,
+        "min_cosine": 1.0
+      },
+      {
+        "format": "float16",
+        "bytes": 1536,
+        "first": 71,
+        "top5": 72,
+        "mrr": 0.99306,
+        "changed": 0,
+        "min_cosine": 0.9999999
+      },
+      {
+        "format": "int8",
+        "bytes": 772,
+        "first": 71,
+        "top5": 72,
+        "mrr": 0.99306,
+        "changed": 0,
+        "min_cosine": 0.9999459
+      }
+    ],
+    "runs": [
+      {
+        "extended_s": 16.74,
+        "first": 71,
+        "top5": 72,
+        "query_ms": 17.67,
+        "docs_s": 67.0,
+        "server_peak_mib": 162.1
+      },
+      {
+        "extended_s": 16.74,
+        "first": 71,
+        "top5": 72,
+        "query_ms": 17.93,
+        "docs_s": 71.2,
+        "server_peak_mib": 155.4
+      }
+    ]
+  },
+  "Q5_K_M": {
+    "file_mib": 238.4,
+    "first": 71,
+    "top5": 72,
+    "mrr": 0.99306,
+    "changed": 0,
+    "mean_cosine": 0.996209,
+    "min_cosine": 0.990418,
+    "storage": [
+      {
+        "format": "float32",
+        "bytes": 3072,
+        "first": 71,
+        "top5": 72,
+        "mrr": 0.99306,
+        "changed": 0,
+        "min_cosine": 1.0
+      },
+      {
+        "format": "float16",
+        "bytes": 1536,
+        "first": 71,
+        "top5": 72,
+        "mrr": 0.99306,
+        "changed": 0,
+        "min_cosine": 0.9999999
+      },
+      {
+        "format": "int8",
+        "bytes": 772,
+        "first": 71,
+        "top5": 72,
+        "mrr": 0.99306,
+        "changed": 0,
+        "min_cosine": 0.9999474
+      }
+    ],
+    "runs": [
+      {
+        "extended_s": 17.24,
+        "first": 71,
+        "top5": 72,
+        "query_ms": 16.98,
+        "docs_s": 67.28,
+        "server_peak_mib": 162.0
+      },
+      {
+        "extended_s": 17.3,
+        "first": 71,
+        "top5": 72,
+        "query_ms": 17.04,
+        "docs_s": 75.67,
+        "server_peak_mib": 155.5
+      }
+    ]
+  },
+  "Q4_K_M": {
+    "file_mib": 227.9,
+    "first": 71,
+    "top5": 72,
+    "mrr": 0.99306,
+    "changed": 0,
+    "mean_cosine": 0.986815,
+    "min_cosine": 0.974923,
+    "storage": [
+      {
+        "format": "float32",
+        "bytes": 3072,
+        "first": 71,
+        "top5": 72,
+        "mrr": 0.99306,
+        "changed": 0,
+        "min_cosine": 1.0
+      },
+      {
+        "format": "float16",
+        "bytes": 1536,
+        "first": 71,
+        "top5": 72,
+        "mrr": 0.99306,
+        "changed": 0,
+        "min_cosine": 0.9999999
+      },
+      {
+        "format": "int8",
+        "bytes": 772,
+        "first": 71,
+        "top5": 72,
+        "mrr": 0.99306,
+        "changed": 0,
+        "min_cosine": 0.999941
+      }
+    ],
+    "runs": [
+      {
+        "extended_s": 15.97,
+        "first": 71,
+        "top5": 72,
+        "query_ms": 16.86,
+        "docs_s": 77.25,
+        "server_peak_mib": 162.4
+      },
+      {
+        "extended_s": 15.92,
+        "first": 71,
+        "top5": 72,
+        "query_ms": 16.73,
+        "docs_s": 77.29,
+        "server_peak_mib": 155.5
+      }
+    ]
+  }
+}

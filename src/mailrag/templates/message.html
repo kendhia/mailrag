@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% block title %}Read email{% endblock %}
+{% block content %}
+{% from 'tools.html' import save, neighbors, quoted %}
+<div class="reader">
+<small>Private archive · Read only</small>
+<h1 dir="auto">{{ row.subject or '(No subject)' }}</h1>
+<dl class="addresses"><dt>From</dt><dd dir="auto">{{ row.sender }}</dd><dt>To</dt><dd dir="auto">{{ row.recipient }}</dd>
+{% if item and item.cc %}<dt>Cc</dt><dd dir="auto">{{ item.cc }}</dd>{% endif %}
+<dt>Date</dt><dd>{{ row.date or 'Unknown' }}</dd></dl>
+{% if problem %}<p role="alert">{{ problem }}</p>{% if excerpt %}<article><small>Indexed passage</small><p dir="auto">{{ excerpt }}</p></article>{% endif %}
+{% else %}
+<div class="reader-actions">
+{% if sender %}<form method="post" action="/browse"><input type="hidden" name="sender" value="{{ sender }}"><button>More from this sender</button></form>{% endif %}
+{% if day %}<form method="post" action="/browse"><input type="hidden" name="day" value="{{ day }}"><button>Browse this day</button></form>{% endif %}
+{% if gmail_id %}<a href="https://mail.google.com/mail/u/0/#all/{{ gmail_id }}" rel="noreferrer noopener" target="_blank">Open in Gmail ↗</a>{% endif %}
+</div>
+{{ neighbors('mail',row.digest) }}{{ save('mail',row.digest,label='Bookmark email') }}
+{% if missing %}<p class="stats">{{ missing }} referenced message ID(s) not found in this conversation.</p>{% endif %}
+{% if thread|length > 1 %}
+<section class="thread" id="conversation"><small>Conversation · {{ thread|length }} messages</small>
+{{ save('thread',row.digest,label='Bookmark conversation') }}
+<form class="lookup" method="post" action="/read#conversation"><input type="hidden" name="key" value="{{ row.digest }}"><input name="term" aria-label="Search conversation" value="{{ term }}" placeholder="Find text in conversation" maxlength="200" required><button>Find</button></form>
+{% if term %}<p>Matching passages · {{ thread_matches|length }} (up to 30 from the first 3,000)</p>{% for key,cid,excerpt in thread_matches %}<p dir="auto">{{ excerpt|emphasize(term) }}</p><form method="post" action="/read#match"><input type="hidden" name="key" value="{{ key }}"><button name="passage" value="{{ cid }}">Read match</button></form>{% endfor %}{% endif %}
+{% if thread_files %}<details><summary>Conversation attachments · {{ thread_files|length }} (up to 100)</summary>{% for key,part,name in thread_files %}<form method="post" action="/attachment"><input type="hidden" name="key" value="{{ key }}"><button name="part" value="{{ part }}"><bdi>{{ name }}</bdi></button></form>{% endfor %}</details>{% endif %}
+<ol>{% for reply in thread %}<li>{% if reply.digest == row.digest %}<b aria-current="true">{{ reply.sender }} · This message</b>{% else %}
+<form method="post" action="/read"><input type="hidden" name="key" value="{{ reply.digest }}"><button dir="auto">{{ reply.sender }} · {{ reply.subject or '(No subject)' }}</button></form>{% endif %}
+<div class="stats">{{ reply.date or 'Unknown date' }}</div></li>{% endfor %}</ol></section>
+{% endif %}
+<section class="letter">
+<div class="letter-head"><small>{{ 'Simplified HTML' if formatted else 'Plain text' }}</small>
+{% if item.html %}<form method="post" action="/read"><input type="hidden" name="key" value="{{ row.digest }}"><input type="hidden" name="passage" value="{{ passage }}"><button name="view" value="{{ 'plain' if formatted else 'formatted' }}">{{ 'Show plain text' if formatted else 'Show simplified HTML' }}</button></form>{% endif %}</div>
+{% if excerpt and (not parts[1] or formatted) %}<blockquote id="match"><small>Matched passage</small><p dir="auto">{{ excerpt }}</p></blockquote>{% endif %}
+{% if formatted %}<div dir="auto" class="formatted">{{ formatted }}</div>
+{% elif parts[0] or parts[1] %}<div class="plain" dir="auto">{{ quoted(before) }}{% if parts[1] %}<mark id="match">{{ parts[1] }}</mark>{% endif %}{{ quoted(after) }}</div>
+{% else %}<p>No readable text in this message.</p>{% endif %}
+</section>
+{% if item.files %}<section><small>Attachments · {{ item.files|length }}</small>
+<p class="stats">Files may be unsafe. Preview only trusted files. Downloads leave the vault.</p>
+{% for file in item.files %}<div class="file"><bdi>{{ file.name }}</bdi><div class="stats">{{ file.kind }}</div>
+<form method="post" action="/attachment"><input type="hidden" name="key" value="{{ row.digest }}"><input type="hidden" name="part" value="{{ file.part }}">
+{% if file.kind in ('image/jpeg','image/png','text/plain') %}<button name="action" value="preview">Preview</button>{% endif %}<button name="action" value="download">Download</button></form></div>{% endfor %}</section>{% endif %}
+{% endif %}
+<p class="stats">Links, remote images and tracking pixels in message bodies are disabled.</p>
+</div>
+{% endblock %}

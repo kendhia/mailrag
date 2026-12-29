@@ -1,0 +1,10 @@
+{% macro save(kind,key,part='',label='Bookmark') %}
+<details class="save-item"><summary>{{ label }}</summary>
+<form method="post" action="/library/save" class="library-form">
+<input type="hidden" name="key" value="{{ key }}"><input type="hidden" name="kind" value="{{ kind }}"><input type="hidden" name="part" value="{{ part }}">
+<input aria-label="Name" name="title" placeholder="Optional name" maxlength="120"><input aria-label="Collection" name="folder" placeholder="Collection · Favorites" maxlength="80"><button>Save</button></form></details>
+{% endmacro %}
+{% macro neighbors(kind,key,part=0) %}
+<form class="reader-link related" method="post" action="/explore"><input type="hidden" name="key" value="{{ key }}"><input type="hidden" name="kind" value="{{ kind }}"><input type="hidden" name="part" value="{{ part or 0 }}"><button name="mode" value="similar">Find similar</button><button name="mode" value="related">Find related</button></form>
+{% endmacro %}
+{% macro quoted(blocks) %}{% for fold,text in blocks %}{% if fold %}<details class="quote"><summary>Repeated quotation</summary>{{ text }}</details>{% else %}{{ text }}{% endif %}{% endfor %}{% endmacro %}

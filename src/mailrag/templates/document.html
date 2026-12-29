@@ -1,0 +1,21 @@
+{% extends 'base.html' %}{% block title %}Document{% endblock %}
+{% macro move(label,sid,at=0,p=page) %}
+<form method="post" class="reader-link" action="/document"><input type="hidden" name="hash" value="{{ info.hash }}"><input type="hidden" name="section" value="{{ sid }}"><input type="hidden" name="offset" value="{{ at }}"><button name="page" value="{{ p }}">{{ label }}</button></form>
+{% endmacro %}
+{% block content %}
+<a href="/documents">← Documents</a>
+<h1 class="file-title" dir="auto"><bdi>{{ sources[0].name }}</bdi></h1>
+{% from 'tools.html' import save, neighbors %}
+{{ save('document',info.hash,label='Bookmark document') }}
+{% if section %}{{ save('section',info.hash,section.id,'Bookmark this section') }}{{ neighbors('document',info.hash,section.id) }}{% endif %}
+<small>{{ info.kind }} · {{ info.status }} · {{ '{:,}'.format(info.size) }} bytes</small>
+{% if section %}
+<section><h2 dir="auto">{{ section.label }}</h2><div class="stats">{% if section.ocr %}OCR · {% endif %}Extracted text may have errors. Check the original before relying on it.</div>
+<p class="file-text" dir="auto">{{ section.body }}</p>
+<div class="file-actions">{% if prev %}{{ move('← Previous section',prev) }}{% endif %}{% if offset %}{{ move('Earlier text',section.id,[offset-width,0]|max) }}{% endif %}{% if offset+width<section.size %}{{ move('More text',section.id,offset+width) }}{% endif %}{% if nxt %}{{ move('Next section →',nxt) }}{% endif %}</div></section>
+{% else %}<p>No extracted text is available. The original is still attached to the email.</p>{% endif %}
+<h2>Source emails</h2><p>Only download files you trust. Attachments have not been scanned for malware.</p>
+{% for source in sources %}<article><small>Attachment {{ source.part+1 }}</small><h3 dir="auto">{{ source.subject or '(No subject)' }}</h3><div class="stats">{{ source.sender }} · {{ source.date }}</div><p dir="auto"><bdi>{{ source.name }}</bdi></p>
+<form action="/attachment" class="reader-link file-actions" method="post"><input type="hidden" name="key" value="{{ source.digest }}"><input type="hidden" name="part" value="{{ source.part }}"><button formaction="/read">Read email</button><button>Preview</button><button name="action" value="download">Download</button></form></article>{% endfor %}
+<div class="file-actions">{% if page %}{{ move('Earlier sources',section.id if section else 0,offset,page-1) }}{% endif %}{% if more %}{{ move('More sources',section.id if section else 0,offset,page+1) }}{% endif %}</div>
+{% endblock %}

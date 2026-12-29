@@ -1,0 +1,90 @@
+{% extends 'base.html' %}
+{% block title %}Indexing decision report{% endblock %}
+{% block content %}
+{% set r = data.retrieval %}
+{% set gpu = data.endurance %}
+{% set q8 = data.finalists.Q8_0 %}
+{% set methods = {'dense':'Vectors', 'fts':'Keywords', 'hybrid':'Fixed bonus', 'rrf':'Rank fusion'} %}
+{% set cleanup = {'original':'Unchanged','links':'Remove UTM parameters','footer':'Remove known footer and signature','quotes':'Skip exact reply quotes','combined':'Combine all three','paragraphs':'Combined + block boundaries'} %}
+{% set formats = {'numpy':'NumPy FP32', 'f32':'Native FP32', 'f16':'Native FP16', 'i8':'Native INT8'} %}
+{% macro window_table(rows, by_mode=false) %}
+<div class="scroll"><table><thead><tr><th>{{ 'Preparation' if by_mode else 'Window / overlap' }}</th><th>Passages</th><th>First</th><th>Top 5</th><th>Full answer</th><th>Cross-language #1</th><th>Bonus #1</th></tr></thead><tbody>
+{% for row in rows %}<tr><th>{{ cleanup[row.mode] if by_mode else (row.window ~ ' / ' ~ row.overlap) }}{% if not by_mode and row.mode == 'paragraphs' %} · blocks{% endif %}</th><td>{{ row.passages }}</td><td>{{ row.dense.first }}</td><td>{{ row.dense.top5 }}</td><td>{{ row.dense.evidence }}</td><td>{{ row.dense.cross_first }}/36</td><td>{{ row.hybrid.first }}</td></tr>{% endfor %}
+</tbody></table></div>
+{% endmacro %}
+<p><a href="/benchmarks">← All benchmarks</a></p>
+<small>Saved experiments · no mailbox access</small>
+<h1>Indexing decision report</h1>
+<p>These trials compare retrieval quality and resource use on fictional mail. Viewing this report never runs a benchmark or reads your index.</p>
+<div class="scoregrid">
+<div>Short messages<strong>{{ '{:,}'.format(r.docs) }}</strong>including similar notices</div>
+<div>Weight comparison<strong>{{ q8.scores.dense.all.n }} queries</strong>English, French and Arabic</div>
+<div>Exact search<strong>1 million</strong>generated vectors</div>
+</div>
+<div class="roadmap-links">{% for key,title in [('ranking','Ranking'),('weights','Weights'),('cleanup','Reply cleanup'),('windows','Chunk size'),('scan','Storage'),('fallback','CPU fallback'),('sustained','Sustained speed')] %}<a href="#{{ key }}">{{ title }}</a>{% endfor %}</div>
+<section><small>Selected Q8_0 profile</small><h2>Selected: 192 tokens with 48-token overlap</h2>
+<p>On the two synthetic layouts, this returned the complete answer first in 110 of 144 trials, versus 112 with 96/24. It used 485 passages instead of 948. The shorter window ranked the original message first ten more times.</p>
+<h3>Inference and storage</h3>
+<p><b>EmbeddingGemma Q8_0 on Vulkan, FP16 document vectors and exact search.</b> Keep CPU inference available with the same GGUF. Rank by meaning unless a unique reference identifies a message. Retain original content and only suppress a quoted copy when the source text is known.</p>
+<p class="stats">Check the search page for the active profile. Scores come from different experiments and are not a combined end-to-end accuracy estimate.</p></section>
+<section id="ranking"><small>01 / Retrieval</small><h2>Which ranking works best?</h2>
+<p>We mixed 36 original fictional messages with 10,080 notices. Each project and city pair has twelve topics. Questions ask about a topic in the same or another language, or give a reference number. The first column counts earlier benchmark questions against the enlarged inbox.</p>
+<div class="scroll"><table><thead><tr><th>Method</th><th>Original /72</th><th>Same /144</th><th>Cross /144</th><th>ID /72</th><th>First /432</th><th>Top 5</th></tr></thead><tbody>
+{% for key,name in methods.items() %}{% set s=r.storage.float32.scores[key] %}<tr><th>{{ name }}</th><td>{{ s.original.first }}</td><td>{{ s.same.first }}</td><td>{{ s.cross.first }}</td><td>{{ s.id.first }}</td><td>{{ s.all.first }}</td><td>{{ s.all.top5 }}</td></tr>{% endfor %}
+</tbody></table></div>
+<p>Keywords excelled at exact IDs. The fixed keyword bonus helped those queries but lowered cross-language accuracy. The next trial tests a narrower rule: promote a unique reference match and otherwise keep vector order.</p>
+<details><summary>Scoring rules</summary>Q8_0 with float32 vectors. FTS5 ranks up to 100 keyword hits. The fixed bonus uses Mailrag’s formula on one text field, not all production fields. Reciprocal rank fusion adds 1/(60 + rank) for each list, with ranks starting at one. No filters or sender boost.</details></section>
+<section id="weights"><small>02 / Model weights</small><h2>Do the small-inbox results hold?</h2>
+<p>We added 144 questions that embed a reference in a sentence. All 576 queries were run on the same corpus with each quantization. The 360 questions without IDs are the more informative comparison for semantic quality.</p>
+<div class="scroll"><table><thead><tr><th>Weights</th><th>No ID /360</th><th>Cross /144</th><th>Vectors /576</th><th>Routed /576</th><th>Routed top 5</th><th>Changed vs F16</th></tr></thead><tbody>
+{% for name,trial in data.finalists.items() %}{% set d=trial.scores.dense %}{% set routed=trial.scores.routed.all %}
+<tr><th>{{ name }}</th><td>{{ d.original.first + d.same.first + d.cross.first }}</td><td>{{ d.cross.first }}</td><td>{{ d.all.first }}</td><td>{{ routed.first }}</td><td>{{ routed.top5 }}</td><td>{{ trial.changed_from_f16 }}</td></tr>{% endfor %}
+</tbody></table></div>
+<p>Q8_0 ranked 350 of the 360 non-ID targets first, one fewer than F16. On the 216 ID questions it went from 107 to 216 correct first results with unique-reference routing. That rule accounts for most of the overall gain.</p>
+<p>Changed counts different first choices with vectors alone, not necessarily mistakes. <a href="/benchmarks#precision">Weight size, speed and precision</a>.</p>
+<details><summary>Reference routing is exploratory</summary>Look for one token with a letter and at least four digits, then promote its unique FTS match. Multiple candidates or no match keep vector order. The rule was proposed after seeing the first trial. IDs in these fixtures are deliberately unique. The additional questions use new document targets but the same reference pattern. Do not assume perfect matches on real mail.</details></section>
+<section id="cleanup"><small>03 / Message preparation</small><h2>Keep the original above the reply</h2>
+<p>Each of 36 long digests hides an answer among unrelated notices. A short reply quotes that answer. The target is the original, not just any message containing the answer. Half the mail uses HTML. Each digest has two questions.</p>
+{{ window_table(data.windows[:6], true) }}
+<p>All rows use 256 tokens with 32 tokens of overlap. “Full answer” means the original ranked first and its best passage contained the full answer verbatim. “Bonus #1” adds the existing keyword bonus; all other quality columns use vectors alone.</p>
+<p>The big improvement came from suppressing known duplicates in replies. We never discarded a forward, a unique quote or an original. This fixture favors duplicate detection; a reply can still be the right target in real mail.</p></section>
+<section id="windows"><small>04 / Window and overlap</small><h2>How much context should we embed?</h2>
+<p>Windows include the prompt. Each table uses 72 queries. More overlap increases the number of passages and can keep a fact together across a cut. Bigger windows can also bury that fact among unrelated text.</p>
+<h3>Paired candidates · FP16 storage</h3>
+<p>Both layouts, with the same 72 questions asked twice. We re-embedded every passage in message order, without reusing any earlier vectors. Seconds measure only document embedding calls, not text preparation, search or disk writes.</p>
+<div class="scroll"><table><thead><tr><th>Window / overlap</th><th>First /144</th><th>Top 5</th><th>Full answer</th><th>Passages</th><th>Seconds</th></tr></thead><tbody>
+{% for size,trials in data.paired|groupby('window') %}<tr><th>{{ size }} / {{ trials[0].overlap }}</th><td>{{ trials|sum(attribute='float16.first') }}</td><td>{{ trials|sum(attribute='float16.top5') }}</td><td>{{ trials|sum(attribute='float16.evidence') }}</td><td>{{ trials|sum(attribute='passages') }}</td><td>{{ (trials|sum(attribute='seconds'))|round(1) }}</td></tr>{% endfor %}
+</tbody></table></div>
+<h3>Variable length follow-up · FP32 storage</h3>
+<p>We changed the filler, placement and length of each digest and included shorter chunks. “Blocks” keeps HTML and paragraph boundaries when a break is near the end of a window.</p>
+{{ window_table(data.reflow) }}
+<details><summary>Original 15 configurations · 30 notices per digest</summary>
+{{ window_table(data.windows|selectattr('mode','equalto','combined')|sort(attribute='overlap')|sort(attribute='window')) }}
+<p>At 1,024 tokens each of these messages fit in one window, so changing overlap did nothing. The follow-up varies length, but reuses the questions. Small differences are not conclusive.</p></details>
+</section>
+<section id="scan"><small>05 / Storage</small><h2>Exact search without a second index</h2>
+<p>First we rounded only the stored Q8_0 document vectors, normalized them and repeated the 576-query evaluation. The model and queries stayed unchanged.</p>
+<div class="scroll"><table><thead><tr><th>Storage</th><th>First</th><th>Routed first</th><th>Different first vs FP32</th></tr></thead><tbody>
+{% for name,row in [('FP32',q8),('FP16',q8.storage.float16),('INT8',q8.storage.int8)] %}<tr><th>{{ name }}</th><td>{{ row.scores.dense.all.first }}</td><td>{{ row.scores.routed.all.first }}</td><td>{{ row.changed|default(0) }}</td></tr>{% endfor %}
+</tbody></table></div>
+<h3>Single-threaded scan and top ten</h3>
+<p>Separate test on random 768-dimensional vectors in memory. Native C++ kernels decode compressed values in registers. Timings are medians of twelve queries; “same hits” counts top-ten overlap with NumPy, not email accuracy.</p>
+<div class="scroll"><table><thead><tr><th>Path</th><th>100k ms</th><th>500k ms</th><th>1M ms</th><th>1M MiB</th><th>Same hits at 1M</th></tr></thead><tbody>
+{% for key,name in formats.items() %}{% set row=data.scan['1000000'][key] %}<tr><th>{{ name }}</th>{% for n in ['100000','500000','1000000'] %}<td>{{ data.scan[n][key].ms }}</td>{% endfor %}<td>{{ row.mib }}</td><td>{{ row.matches }}/{{ row.total }}</td></tr>{% endfor %}
+</tbody></table></div>
+<p>FP16 kept all 120 top-ten hits in the million-vector scan. INT8 was faster but missed two. The semantic test above also shows that neither compressed format preserves every ranking.</p>
+<p>FP16 and INT8 include one float32 scale per vector in memory. No SQLite, filtering, per-message grouping, model inference or page rendering in these times.</p></section>
+<section id="fallback"><small>06 / CPU fallback</small><h2>Can the same GGUF run on both devices?</h2>
+<p>With GPU-indexed documents, switching 576 query embeddings to CPU changed {{ q8.cpu.changed }} first choices. The lowest CPU–GPU query cosine was {{ q8.cpu.min_cosine|round(6) }}. This compares one exact Q8_0 file, not the earlier ONNX model.</p>
+<div class="scroll"><table><thead><tr><th>Queries</th><th>Vector first</th><th>Routed first</th><th>Routed top 5</th></tr></thead><tbody>{% for name,row in [('Vulkan',q8),('CPU',q8.cpu)] %}<tr><th>{{ name }}</th><td>{{ row.scores.dense.all.first }}</td><td>{{ row.scores.routed.all.first }}</td><td>{{ row.scores.routed.all.top5 }}</td></tr>{% endfor %}</tbody></table></div>
+<details><summary>Small inbox · all six combinations</summary>
+<p>We also embedded the short inbox on each device and alternated document sources. Changed counts first results differing from all-GPU retrieval.</p>
+<div class="scroll"><table><thead><tr><th>Documents / queries</th><th>First /72</th><th>Top 5</th><th>Changed</th></tr></thead><tbody>{% for key,s in gpu.scores.items() %}<tr><th>{{ key|replace('_',' / ') }}</th><td>{{ s.first }}</td><td>{{ s.top5 }}</td><td>{{ s.different }}</td></tr>{% endfor %}</tbody></table></div>
+<p>Minimum paired cosine {{ gpu.min_cosine|round(6) }}. The computations are not bit-identical. A backend change needs validation; changing model weights or preprocessing needs a distinct profile.</p></details></section>
+<section id="sustained"><small>07 / Runtime</small><h2>Three minutes of continuous Vulkan work</h2>
+<p>We cycled through twelve fictional 248–256-token passages with caching off, two per request. All 25 layers were offloaded. No other indexing job was active.</p>
+<div class="scoregrid">{% for row in gpu.windows %}<div>Interval {{ loop.index }} · 30 s<strong>{{ row.rate|round(2) }}/s</strong>{{ row.n }} passages</div>{% endfor %}</div>
+<p>The GPU processed 2,906 passages in 180.3 seconds, averaging 16.1 passages per second. The first and last 30-second intervals were within 0.01 passages per second of each other.</p>
+<p>The separate batch-four check measured {{ gpu.cpu.extended_s }} passages/s on CPU and {{ gpu.gpu.extended_s }} on Vulkan. These are warm inference tests on an x86-64 reference system with integrated graphics, not estimates of full-archive indexing time or multi-hour thermal behavior.</p></section>
+<p class="stats">Synthetic experiments only. No private documents, weights or vectors are embedded in this report. <a href="/static/indexing.json">Raw measurements (JSON)</a> · <a href="/benchmarks">All benchmarks</a></p>
+{% endblock %}

@@ -1,0 +1,38 @@
+{% extends 'base.html' %}{% block title %}How it works{% endblock %}{% block content %}
+<small>Mailrag v0.1 · Guide</small><h1>How it works</h1>
+<p>Mailrag keeps a local copy of your Gmail messages so you can search and read them without asking an external service to interpret your query.</p>
+<p><a href="#takeout">Import history</a> · <a href="#operators">Search syntax</a> · <a href="#reader">Reading</a> · <a href="#documents">Documents</a> · <a href="#analytics">Analytics</a> · <a href="#integrations">Integrations</a></p>
+<section><h2>Connect your account</h2>
+<p>Open <a href="/gmail">Connect Gmail</a> to configure a read-only Google OAuth client. Use one mailbox per installation. Approval starts an initial import, including Spam and Trash. For a small archive, let it finish. You can search committed batches while more mail arrives.</p>
+<p>After the initial pass, Mailrag checks Gmail history every ten minutes. If history expires, it scans again and skips known messages. Temporary errors and quotas trigger backoff. Check the <a href="/dashboard">Dashboard</a> for progress. Pause keeps the token and checkpoint, including across restarts. Disconnect removes local authorization, not your archive. Deleting or relabeling a message in Gmail does not erase the local copy.</p></section>
+<section id="takeout"><h2>Import history with Google Takeout</h2>
+<p>Optional for large mailboxes. Wait for Gmail to index its first messages. Before requesting a new export, run this from your checkout on the host:</p>
+<pre>sudo bash deploy/enable-takeout.sh</pre>
+<p>This permanently changes API coverage to recent mail from one hour before activation. It does not prove that older mail was exported. For an existing export, use <code>--since YYYY-MM-DD</code> with a UTC date before that export. A later call can widen coverage.</p>
+<p>At <a href="https://takeout.google.com/" rel="noreferrer">Google Takeout</a>, select Mail and include all desired labels. Download and extract the MBOX files privately. Run the importer as your regular account:</p>
+<pre>bash deploy/import-takeout.sh --reconcile "/path/to/mail.mbox"</pre>
+<p>Keep the terminal open. Reconciliation imports missing messages, skips duplicates and refreshes recovered passages. Pause or cancel using the dashboard. Run the same command again after interruption. A progress percentage measures bytes read, not completeness of the Gmail export.</p></section>
+<section id="operators"><h2>Search by meaning or exact wording</h2>
+<p>Try “When does my plane leave?” to find “Flight departure: noon”. English, French and Arabic queries can match across languages. A result is a ranked suggestion, not a verified answer. Use double quotes for a literal substring in a passage.</p>
+<pre>from:example.org after:2025-01-01 "reservation"
+to:"Alex Smith" -subject:newsletter before:2025-07-01
+(invoice OR receipt) AND paid has:attachment
+in:documents filetype:pdf filename:report larger:1MB
+lang:fr newer:30d sort:newest group:thread
+is:bookmarked in:emails</pre>
+<p>Text expressions support uppercase AND, OR and parentheses. Metadata filters apply globally. <code>from:</code>, <code>to:</code>, <code>domain:</code> and <code>subject:</code> accept exclusions using a leading minus. <code>has:</code> accepts attachment, no-attachment and unknown. File filters use the attachment catalog. <code>in:</code> accepts emails, documents or all.</p>
+<p>Dates use UTC. <code>after:</code> includes the date; <code>before:</code> excludes it. Unknown dates do not match ranges. Try <code>year:2025</code>, <code>month:2025-06</code>, <code>older:2w</code>, last month, le mois dernier or الشهر الماضي. Summer means the last completed June–August. Review interpreted dates above results.</p>
+<p>Mailrag embeds 192-token passages with 48 tokens of overlap, preserving the original message separately. The first search loads cached vectors. Email and document results share a query vector but rank separately. See <a href="/architecture">Architecture</a> for exact reference routing and storage.</p></section>
+<section id="reader"><h2>Read and organize</h2>
+<p>Open the original message, inspect the matched passage, switch to sanitized formatting or search within the linked conversation. Missing references, forwarded messages and very long threads can leave gaps. Similar uses vectors; Related also considers shared attachments, threads and references. Check these relationships against the original. Focus compares candidate sentences on demand.</p>
+<p>Save queries, messages, threads or passages to named collections in your <a href="/library">Library</a>. Saved excerpts and search terms stay on the host. Removing a bookmark does not remove the email. Only open files you trust: downloads are not scanned for malware.</p></section>
+<section id="documents"><h2>Search inside attachments</h2>
+<p>With optional document tools installed, run each step separately from your checkout:</p>
+<pre>sudo bash deploy/documents.sh scan
+sudo bash deploy/documents.sh extract
+sudo bash deploy/documents.sh embed</pre>
+<p>Scan discovers files and associates identical bytes with every source. Extraction adds keywords, native text and selective English, French and Arabic OCR. Embedding enables semantic search. Repeat these incremental commands after new deliveries; no timer is installed.</p>
+<p><a href="/documents">Documents</a> shows file status, locations and original links. Unsupported, empty, oversized and failed files may not have searchable text. OCR can misread numbers and columns. Verify critical details against the original.</p></section>
+<section id="analytics"><h2>Explore your archive</h2><p><a href="/analytics">Analytics</a> summarizes dates, senders, organizations and estimated languages. For optional file and mailing-list details, run <code>sudo bash deploy/analytics.sh</code>. This separate inventory does not extract document content.</p></section>
+<section id="integrations"><h2>Connect trusted applications</h2><p>Open Integrations locally to issue or revoke a scoped token for one client. There are no automatic grants. REST and MCP clients may receive sensitive results; trust the client and its downstream processing. Never forward private data to a hosted model. See the integration guide in the checkout for permissions and request formats.</p></section>
+{% endblock %}

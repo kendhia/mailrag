@@ -1,0 +1,151 @@
+{% extends 'base.html' %}
+{% block title %}Search and document benchmarks{% endblock %}
+{% block content %}
+{% set names = {'minilm':'MiniLM', 'qwen':'Qwen3 0.6B', 'gemma':'EmbeddingGemma'} %}
+{% set repos = {'minilm':'sentence-transformers/all-MiniLM-L6-v2', 'qwen':'onnx-community/Qwen3-Embedding-0.6B-ONNX', 'gemma':'onnx-community/embeddinggemma-300m-ONNX'} %}
+<small>Saved experiments · synthetic data only</small>
+<h1>Benchmarks</h1>
+<p><a href="/benchmarks/indexing"><b>Indexing decision report →</b></a> Long emails, 10,116-message retrieval, exact scans, sustained GPU speed and CPU fallback.</p>
+<p id="experiments"><a href="#rerank">Reranking &amp; difficult cases</a> · <a href="#retrieval">Email retrieval</a> · <a href="#documents">PDF &amp; Excel</a> · <a href="#ocr">OCR</a> · <a href="#layouts">Word, PowerPoint &amp; layouts</a> · <a href="#cleanup">Image cleanup</a> · <a href="#backends">CPU vs Vulkan</a> · <a href="#contention">Background indexing</a> · <a href="#precision">Model &amp; vector precision</a></p>
+<h2 id="retrieval">Which model found the email?</h2>
+<p>We asked 72 questions about 36 fictional messages in English, French and Arabic. EmbeddingGemma found the intended message most often. MiniLM answered searches fastest. These comparison models are not installed. Mailrag uses the separate EmbeddingGemma Q8_0 setup measured below.</p>
+<p class="stats">Saved reference run · x86-64 CPU · {{ report.threads }} inference threads · ONNX Runtime {{ report.onnxruntime }}. This page never reads your inbox or runs a model.</p>
+<section><small>01 / Retrieval</small><h2>Correct message ranked first</h2>
+<div class="scoregrid">{% for row in report.models %}{% set score = row.hybrid.all %}
+<div>{{ names[row.id] }}<strong>{{ score.first }} / {{ score.n }}</strong><meter min="0" max="{{ score.n }}" value="{{ score.first }}" aria-label="{{ names[row.id] }} correct first results"></meter></div>
+{% endfor %}</div>
+<p>Each message has one question in its own language and one in another language. For example, “When is my dental checkup?” should find a French email about a <i>consultation chez le dentiste</i>.</p>
+<div class="scroll"><table><thead><tr><th>Model</th><th>Same language #1</th><th>Cross-language #1</th><th>Top 5</th><th>MRR@5</th></tr></thead>
+<tbody>{% for row in report.models %}{% set h = row.hybrid %}<tr><th>{{ names[row.id] }}</th><td>{{ h.same.first }}/{{ h.same.n }}</td><td>{{ h.cross.first }}/{{ h.cross.n }}</td><td>{{ h.all.top5 }}/{{ h.all.n }}</td><td>{{ '%.3f'|format(h.all.mrr5) }}</td></tr>{% endfor %}</tbody></table></div>
+<p class="stats">Top 5 counts questions with the target anywhere in the first five results. Mean reciprocal rank gives 1 for first, ½ for second and so on, with zero outside the top five.</p>
+<details><summary>First by query language and scoring method</summary>
+<div class="scroll"><table><thead><tr><th>Model</th><th>English</th><th>French</th><th>Arabic</th><th>Vectors only</th><th>Hybrid</th></tr></thead>
+<tbody>{% for row in report.models %}<tr><th>{{ names[row.id] }}</th>{% for lang in ['en','fr','ar'] %}<td>{{ row.hybrid[lang].first }}/{{ row.hybrid[lang].n }}</td>{% endfor %}<td>{{ row.dense.first }}/{{ row.dense.n }}</td><td>{{ row.hybrid.all.first }}/{{ row.hybrid.all.n }}</td></tr>{% endfor %}</tbody></table></div>
+<p>Language columns use hybrid scoring, grouped by question language. Qwen did better with vectors alone on this sample. The fixed keyword bonus may need tuning for each model.</p></details></section>
+<section><small>02 / Performance</small><h2>Speed and memory</h2>
+<div class="scroll"><table><thead><tr><th>Model</th><th>Passages/s</th><th>Median</th><th>p95</th><th>Peak RAM</th></tr></thead>
+<tbody>{% for r in report.models %}<tr><th>{{ names[r.id] }}</th><td>{{ r.passages_per_sec }}</td><td>{{ r.median_ms }} ms</td><td>{{ r.p95_ms }} ms</td><td>{{ r.peak_mib }} MiB</td></tr>{% endfor %}</tbody></table></div>
+<p>Warm search time includes embedding the question, ranking and fetching five results, not network or browser time. The 95th percentile describes slower requests. Each model ran in its own process; peak RAM includes the runtime and model.</p>
+<div class="scroll"><table><thead><tr><th>Model</th><th>Startup</th><th>Test index</th><th>100k vectors</th></tr></thead><tbody>
+{% for r in report.models %}<tr><th>{{ names[r.id] }}</th><td>{{ r.load_ms }} ms</td><td>{{ r.index_kib }} KiB</td><td>~{{ (r.dimensions * 400000 / 1048576)|round|int }} MiB</td></tr>{% endfor %}</tbody></table></div>
+<p class="stats">Startup includes loading and one warm-up query. Test index size is the in-memory SQLite page footprint for 36 messages. The last column is calculated for float32 vectors only, excluding metadata and model memory.</p></section>
+<section><small>03 / Method</small><h2>What this test can tell you</h2>
+<p>All models used quantized ONNX exports, the same short passages and a batch size of {{ report.batch_size }}. The measured indexing rate excludes Gmail downloads, MIME parsing and disk writes. A second run indexing one passage at a time produced the same order for first-place accuracy.</p>
+<p>This is a small test, not an evaluation of a real mailbox or the publishers’ full-precision models. Similar threads, long messages, dates, identifiers, other languages and different quantization can change the outcome. Use these results to choose what to test next, not to forecast your full import time.</p>
+<p><a href="/static/benchmark.json">Reference results (JSON)</a> · <a href="/architecture">Architecture and publisher model cards</a></p>
+<h3>Exact model exports</h3><ul>{% for r in report.models %}<li><a href="https://huggingface.co/{{ repos[r.id] }}/tree/{{ r.revision }}" rel="noreferrer">{{ names[r.id] }} · {{ r.revision[:10] }}</a></li>{% endfor %}</ul>
+<p>Review the <a href="https://ai.google.dev/gemma/terms" rel="noreferrer">Gemma terms</a> before downloading models. These are saved measurements, not installation steps. The application uses the separate Q8_0 profile described below.</p>
+</section>
+<section id="documents"><small>04 / Document extraction · pilot</small>
+<h2>Can we search the text inside a file?</h2>
+<p>We generated a fictional hotel booking in English, French and Arabic and a 1,000-row spreadsheet. These tests do not process your attachments. Timings are medians of three warm batches, per file, while another CPU job was active.</p>
+{% set engines = {'calamine':'Calamine', 'openpyxl':'openpyxl', 'kreuzberg':'Kreuzberg', 'mupdf':'MuPDF', 'mupdf-spaces':'MuPDF + spacing', 'pypdf':'pypdf', 'pdfium':'PDFium', 'poppler':'Poppler CLI','tesseract':'Known language', 'tesseract-mixed':'Three languages'} %}
+<h3>PDF · one page per language</h3>
+<p>Word recall counts expected words and numbers recovered, including repeats. It does not check reading order, layout or extra words.</p>
+<div class="scroll"><table><thead><tr><th>Extractor</th><th>ms/page</th><th>English</th><th>French</th><th>Arabic</th></tr></thead><tbody>
+{% for d in documents if d.task == 'pdf' %}<tr><th>{{ engines[d.engine] }}</th><td>{{ d.ms }}</td>{% for lang in ['eng','fra','ara'] %}<td>{{ d.cases[lang ~ '.pdf'].recall }}%</td>{% endfor %}</tr>{% endfor %}
+</tbody></table></div>
+<p>The Arabic PDF exposed joined words and digits. Adding spaces at Arabic letter–digit boundaries helped MuPDF on this page, but could split real identifiers. These timings include command startup for Poppler, not for in-process libraries.</p>
+<h3>Spreadsheet · one XLSX file</h3>
+<div class="scroll"><table><thead><tr><th>Extractor</th><th>ms/file</th><th>Word recall</th></tr></thead><tbody>
+{% for d in documents if d.task == 'xlsx' %}<tr><th>{{ engines[d.engine] }}</th><td>{{ d.ms }}</td><td>{{ d.cases['book.xlsx'].recall }}%</td></tr>{% endfor %}
+</tbody></table></div>
+<h3>Tesseract OCR · six images</h3>
+<p>Character error rate (lower is better) for each rendered page, clean → tilted 4° with reduced contrast. The first run tells the engine which language to expect; the second enables all three.</p>
+<div class="scroll"><table><thead><tr><th>Mode</th><th>ms/image</th><th>English</th><th>French</th><th>Arabic</th></tr></thead><tbody>
+{% for d in documents if d.task == 'ocr' %}<tr><th>{{ engines[d.engine] }}</th><td>{{ d.ms }}</td>{% for lang in ['eng','fra','ara'] %}<td>{{ d.cases[lang ~ '.png'].cer }}% → {{ d.cases[lang ~ '-tilt.png'].cer }}%</td>{% endfor %}</tr>{% endfor %}
+</tbody></table></div>
+<p>These small examples test specific failure modes, not performance on real invoices or scans. The optional <a href="/docs#documents">document worker</a> uses PDFium, Kreuzberg for DOCX, Calamine for XLSX and slide XML for PPTX. The deployed approach can differ from these measurements: parsers start in a fresh sandbox, and OCR loads all three languages together rather than being given the language in advance.</p>
+<p><a href="/static/documents.json">Full measurements (JSON)</a> · <a href="https://kreuzberg.dev/" rel="noreferrer">Kreuzberg</a> · <a href="https://github.com/tafia/calamine" rel="noreferrer">Calamine</a> · <a href="https://tesseract-ocr.github.io/" rel="noreferrer">Tesseract</a></p>
+</section>
+<section id="ocr"><small>05 / OCR comparison</small>
+<h2>Did the numbers survive?</h2>
+<p>We tested a fictional receipt and rental contract in each language, as clean scans and simulated phone photos. The photos add tilt, blur, reduced contrast, downscaling and JPEG compression. Each row covers four images.</p>
+<p><b>Tesseract recovered the most Arabic numbers.</b> The tested PaddleOCR models missed many dates, amounts and identifiers, even on clean pages. Ocrs supports Latin script only, so there is no Arabic score.</p>
+{% set labels = {'tesseract':'Tesseract', 'paddle':'PaddleOCR via RapidOCR', 'ocrs':'Ocrs'} %}
+{% for lang,title in [('eng','English'),('fra','French'),('ara','Arabic')] %}
+<h3>{{ title }}</h3>
+<div class="scroll"><table><thead><tr><th>Engine</th><th>Numbers</th><th>Scan CER</th><th>Photo CER</th><th>ms/image</th><th>Peak MiB</th></tr></thead><tbody>
+{% for r in ocr if r.lang == lang %}
+{% set cases = r.cases.values()|list %}
+<tr><th>{{ labels[r.engine] }}</th><td>{{ cases|sum(attribute='numbers_found') }} / {{ cases|sum(attribute='numbers_expected') }}</td>
+{% for suffix in ['scan.png','photo.jpg'] %}<td>{{ ((r.cases[lang ~ '-receipt-' ~ suffix].cer + r.cases[lang ~ '-contract-' ~ suffix].cer) / 2)|round(2) }}%</td>{% endfor %}
+<td>{{ (cases|sum(attribute='ms') / cases|length)|round|int }}</td><td>{{ r.peak_mib }}</td></tr>
+{% endfor %}</tbody></table></div>
+{% endfor %}
+<p>Numbers count exact numeric tokens per page, including decimal separators, not whether the value was assigned to the correct field. Character error rate (CER) averages the two page types equally. Lower is better.</p>
+<details><summary>Test conditions and limitations</summary>
+<p>Known language, CPU only, with another CPU job active. Times average three-run medians per image. Tesseract and Ocrs include command startup. RapidOCR keeps its ONNX models loaded: PP-OCRv6 small detection and recognition, except PP-OCRv5 mobile recognition for Arabic. Peak RSS is the larger of the worker and its largest child. These results apply only to the tested models, fonts and synthetic layouts.</p>
+<p><a href="/static/ocr.json">Per-image results</a> · <a href="https://github.com/PaddlePaddle/PaddleOCR" rel="noreferrer">PaddleOCR</a> · <a href="https://github.com/RapidAI/RapidOCR" rel="noreferrer">RapidOCR</a> · <a href="https://github.com/robertknight/ocrs" rel="noreferrer">Ocrs</a></p></details>
+</section>
+<section id="layouts"><small>06 / Office and PDF layouts</small>
+<h2>Did the table rows stay together?</h2>
+<p>The Word file and three PowerPoint slides contain English, French and Arabic headings and twelve rows of identifiers and amounts. The two-page PDF has two columns followed by a ruled table. A row passes if its three tokens stay adjacent in the right order.</p>
+{% set tools = {'python-docx':'python-docx', 'python-pptx':'python-pptx', 'mupdf-columns':'MuPDF + column split', 'mupdf':'MuPDF','pdfplumber':'pdfplumber','kreuzberg':'Kreuzberg','poppler':'Poppler CLI'} %}
+<div class="scroll"><table><thead><tr><th>File</th><th>Engine</th><th>ms/file</th><th>Recall</th><th>Rows</th><th>Column order</th></tr></thead><tbody>
+{% for r in layout.layouts %}<tr><th>{{ r.kind|upper }}</th><td>{{ tools[r.engine] }}</td><td>{{ r.ms }}</td><td>{{ r.recall }}%</td><td>{{ r.rows }}/12</td><td>{{ ('Correct' if r.column_order else 'Mixed') if r.kind == 'pdf' else '—' }}</td></tr>{% endfor %}
+</tbody></table></div>
+<p>All default PDF paths recovered the words but mixed the columns. A narrow fix reads each half separately when there is a wide empty center and no drawn rules. It worked here, not necessarily on unruled tables or right-to-left layouts.</p>
+<p class="stats">Five warm extractions per file, median time. Poppler includes command startup. No macros, nested tables, speaker notes or chart tests.</p>
+<a href="/static/layouts.json">Layout and cleanup results (JSON)</a></section>
+<section id="cleanup"><small>07 / Tesseract preprocessing</small>
+<h2>Should we clean up a scan?</h2>
+<p>We tested one change at a time on the same 12 receipt and contract images. Each method starts from grayscale. Deskew estimates tilt from the image rather than using the known rotation.</p>
+{% set modes={'raw':'Unchanged','deskew':'Deskew','contrast':'Histogram equalization','denoise':'Median filter','adaptive':'Adaptive threshold'} %}
+<div class="scroll"><table><thead><tr><th>Method</th><th>Numbers</th><th>Mean CER</th><th>Cleanup ms/image</th></tr></thead><tbody>
+{% for r in layout.cleanup %}{% set items=r.cases.values()|list %}<tr><th>{{ modes[r.mode] }}</th><td>{{ items|sum(attribute='numbers') }} / 66</td><td>{{ (items|sum(attribute='cer') / items|length)|round(3) }}%</td><td>{{ (items|sum(attribute='cleanup_ms') / items|length)|round(2) }}</td></tr>{% endfor %}
+</tbody></table></div>
+<p>Deskew recovered both previously missed numbers. Histogram equalization made these simulated photos much worse. Keep originals unchanged and avoid applying every filter by default.</p>
+<p class="stats">One pass per image, known language. Mean character error rate weights each image equally. Cleanup time excludes OCR and file decoding.</p></section>
+<section id="backends"><small>08 / EmbeddingGemma inference</small>
+<h2>CPU vs integrated GPU</h2>
+<p>Same 36 synthetic messages and 72 queries, ranked by vectors alone, without the keyword bonus. We repeated the test with an additional throughput trial on 12 passages near the 256-token limit. No archive data or existing vectors were used.</p>
+{% set backend_names={'onnx':'ONNX Runtime CPU','gguf_cpu':'llama.cpp CPU','gguf_vulkan':'llama.cpp Vulkan'} %}
+{% for pass_name,run in backends.items() %}
+<h3>{{ 'First run' if pass_name == 'first' else 'Repeat with longer passages' }}</h3>
+<div class="scroll"><table><thead><tr><th>Backend</th><th>First</th><th>Top 5</th><th>Query ms</th><th>Short/s</th>{% if pass_name != 'first' %}<th>Long/s</th>{% endif %}<th>Cosine vs ONNX</th></tr></thead><tbody>
+{% for key,r in run.items() %}<tr><th>{{ backend_names[key] }}</th><td>{{ r.first }}/72</td><td>{{ r.top5 }}/72</td><td>{{ r.query_ms }}</td><td>{{ r.docs_s }}</td>{% if pass_name != 'first' %}<td>{{ r.extended_s }}</td>{% endif %}<td>{{ r.mean_cosine_vs_onnx|default('Reference') }}</td></tr>{% endfor %}
+</tbody></table></div>{% endfor %}
+<p>The GGUF model produces different vectors. Similar scores do not establish compatibility. Never mix incompatible embedding profiles in one index.</p>
+<details><summary>How the comparison works</summary><p>x86-64 reference system, four CPU threads, batch four, median individual query latency. ONNX runs in process. The Q8_0 GGUF runs in llama.cpp b13747 over isolated loopback, including HTTP overhead. Vulkan offloaded all 25 layers. Cosine similarity averages 108 paired document and query vectors. Long passages are concatenated fictional bodies, not an accuracy test. Background indexing was active; these are not import forecasts.</p></details>
+<p><a href="/static/backends.json">Backend results (JSON)</a> · <a href="https://huggingface.co/ggml-org/embeddinggemma-300M-GGUF" rel="noreferrer">GGUF model</a> · <a href="#experiments">Back to experiments ↑</a></p></section>
+<section id="contention"><small>09 / Background indexing</small>
+<h2>Vulkan batch size and search latency</h2>
+<p>We simulated a separate GPU attachment index while encoding search queries on the CPU. No vectors were shared. This measures the time to encode a question, not full search-page latency.</p>
+{% for run in [contention, contention.scheduling] %}
+<h3>{{ 'Continuous GPU work' if loop.first else 'Yielding to searches · batch 2' }}</h3>
+<p class="stats">Median ONNX query with the test GPU worker idle: {{ run.before.median_ms }} ms before and {{ run.after.median_ms }} ms after.</p>
+<div class="scroll"><table><thead><tr><th>{{ 'Batch' if loop.first else 'Policy' }}</th><th>Passages/s</th><th>GPU request ms</th><th>CPU query ms</th><th>CPU p95 ms</th><th>Queries</th></tr></thead><tbody>
+{% for r in run.rows %}<tr><th>{{ r.policy|default(r.batch) }}</th><td>{{ r.passages_s }}</td><td>{{ r.gpu_request.median_ms }}</td><td>{{ r.cpu_query.median_ms }}</td><td>{{ r.cpu_query.p95_ms }}</td><td>{{ r.cpu_query.n }}</td></tr>{% endfor %}
+</tbody></table></div>{% endfor %}
+<p>Batch 2 delivered nearly the throughput of batch 8 with shorter requests. The yield policy lets a running batch finish, but delays the next batch while the CPU is encoding a query. In this stress test, yielding brought median CPU time close to idle at the expense of indexing speed. This policy is not enabled in the vault.</p>
+<details><summary>What this test measures</summary><p>Two runs per setting, in opposite order, with 32 synthetic passages near 256 tokens each. One warmed Vulkan worker, no prompt cache. Up to ten ONNX queries per run, spaced at least 500 ms apart. Request and query times are medians except where labeled. With these small samples p95 can be the slowest query. Another indexing job was active throughout the trial. These measurements do not establish sustained speed or battery impact.</p></details>
+<p><a href="/static/contention.json">Batch and scheduling results (JSON)</a> · <a href="#experiments">Back to experiments ↑</a></p></section>
+<section id="precision"><small>10 / EmbeddingGemma · Vulkan</small>
+<h2>How much precision do we need?</h2>
+<p>We built five GGUF variants from the same model with both projection layers. No concurrent indexing ran during this test. Compare rows here rather than timings from earlier tests with different background load.</p>
+<div class="scroll"><table><thead><tr><th>Weights</th><th>File MiB</th><th>First</th><th>Changed #1</th><th>Min cosine</th><th>Long/s A · B</th><th>Query ms A · B</th></tr></thead><tbody>
+{% for name,r in precision.items() %}<tr><th>{{ name }}</th><td>{{ r.file_mib }}</td><td>{{ r.first }}/72</td><td>{{ r.changed }}</td><td>{{ r.min_cosine }}</td><td>{{ r.runs[0].extended_s }} · {{ r.runs[1].extended_s }}</td><td>{{ r.runs[0].query_ms }} · {{ r.runs[1].query_ms }}</td></tr>{% endfor %}
+</tbody></table></div>
+<p>All five models returned the same first results on this small inbox. Q8_0 had the lowest median query times; Q5_K_M encoded the longer passages fastest. See the <a href="/benchmarks/indexing#weights">larger retrieval test</a> for results with closely related messages.</p>
+<p>Changed #1 counts questions whose first result differs from F16. Minimum cosine compares each of 108 embeddings with its F16 counterpart. Similarity is not proof of compatibility. Keep each model’s vectors separate.</p>
+<h3>Vector storage</h3>
+<p>Weights control inference. Storage controls how many bytes we save per passage after inference. Here we round only the document vectors, then reconstruct and normalize them for scoring against unmodified queries. This does not measure search speed.</p>
+<div class="scroll"><table><thead><tr><th>Weights</th><th>Storage</th><th>Bytes/vector</th><th>First</th><th>Changed #1</th><th>Min cosine</th></tr></thead><tbody>
+{% for name,r in precision.items() %}{% for s in r.storage %}<tr><th>{{ name }}</th><td>{{ s.format }}</td><td>{{ s.bytes }}</td><td>{{ s.first }}/72</td><td>{{ s.changed }}</td><td>{{ s.min_cosine }}</td></tr>{% endfor %}{% endfor %}
+</tbody></table></div>
+<p>Storage changes are relative to each model’s uncompressed vectors. INT8 includes a four-byte scale per passage. Sizes exclude SQLite and runtime overhead.</p>
+<details><summary>Method and limitations</summary><p>36 fictional emails, 72 vector-only queries, 12 longer throughput inputs and batch four. Two passes in opposite model order, prompt caching disabled. Query latency is the median in each pass. Detailed ranking and storage comparisons use the first pass. K formats use fallback quantization for 24 of 316 tensors. File size is not GPU memory. These short trials are not a quality guarantee on a large archive.</p></details>
+<p><a href="/static/precision.json">Precision results (JSON)</a> · <a href="https://huggingface.co/cduk/embeddinggemma-300m-GGUF-with-dense-modules/tree/16eaef07700282e488368e27b992b8fe5a40c423" rel="noreferrer">Source export</a> · <a href="#experiments">Back to experiments ↑</a></p></section>
+<section id="rerank"><small>11 / Local reranking · CPU pilot</small><h2>Does a second model help?</h2>
+<p><b>Keep EmbeddingGemma first.</b> Neither tested reranker improved first place on its comparison set. The multilingual trial is small, and the CPU latency does not predict Vulkan latency.</p>
+<div class="scroll"><table><thead><tr><th>Method</th><th>First</th><th>Top 5 / 10 / 30</th><th>MRR</th><th>nDCG@5</th><th>Median / P95 ms</th></tr></thead><tbody>
+{% for key,name in [('dense','Gemma'),('mini','MiniLM reranker'),('dense_subset','Gemma · pilot'),('mini_subset','MiniLM · pilot'),('qwen_subset','Qwen3 · pilot')] %}{% set row=retrieval.rerank[key] %}
+<tr><th>{{ name }}</th><td>{{ row.first }}/{{ row.n }}</td><td>{{ row.top5 }} / {{ row.top10 }} / {{ row.top30 }}</td><td>{{ row.mrr }}</td><td>{{ row.ndcg5 }}</td><td>{{ row.median_ms }} / {{ row.p95_ms }}</td></tr>{% endfor %}</tbody></table></div>
+<p>36 fictional emails and 72 questions. Gemma measures Q8_0 CPU query embedding and a tiny FP16-rounded scan. Reranker times are <b>additional</b> for ordering 30 candidates, not total search latency. The pilot uses just six questions: the first same-language and cross-language query for each of English, French and Arabic. Top-k counts use one expected email per question. The first stage found every target in 30; reranking cannot recover a missing candidate.</p>
+<p>Low-priority CPU-only processes during concurrent indexing, not an idle-machine trial. Rerankers used one inference thread, Gemma four. Peak parent RSS {{ retrieval.rerank.peak_parent_mib }} MiB; largest child {{ retrieval.rerank.peak_child_mib }} MiB. No GPU, mailbox, browser rendering or real document parsing was included.</p>
+<h3>Similar invoices and quoted replies</h3><p>24 prompts across 12 fictional bills in three languages. Each has a paid notice, older bill, cancelled draft, reply, PDF-like text and forward. “Both” means the notice and file appeared in five. Duplicate slots count repeated copies of the same notice in those five positions (120 total). The original always appears first in fixture order, which favors it in exact ties.</p>
+<div class="scroll"><table><thead><tr><th>Method</th><th>First</th><th>Top 5</th><th>Both</th><th>Duplicate slots</th></tr></thead><tbody>{% for key,name in [('best','Best passage'),('mean','Average passages'),('expand','Extra query words'),('subject','Subject boost'),('mmr','Diversity · MMR')] %}{% set s=retrieval.cases.trials[key] %}<tr><th>{{ name }}</th><td>{{ s.first }}</td><td>{{ s.top5 }}</td><td>{{ s.both }}</td><td>{{ s.duplicate_slots }}</td></tr>{% endfor %}</tbody></table></div>
+<p>Three unrelated questions still returned neighbors (best cosine: {{ retrieval.cases.unanswerable_top_cosines|join(', ') }}). This does not establish a safe threshold. Results are evidence to inspect, not verified answers. No ranking change follows from this artificial set.</p>
+<p><a href="/static/retrieval.json">Saved results (JSON)</a> · <a href="https://huggingface.co/cross-encoder/ms-marco-MiniLM-L6-v2" rel="noreferrer">MiniLM cross-encoder</a> · <a href="https://huggingface.co/Qwen/Qwen3-Reranker-0.6B" rel="noreferrer">Qwen3-Reranker</a> · <a href="https://huggingface.co/cicaba/Qwen3-Reranker-0.6B-GGUF-llamacpp-fixed" rel="noreferrer">GGUF conversion</a></p></section>
+{% endblock %}
