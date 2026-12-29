@@ -1,0 +1,42 @@
+[Unit]
+Wants=mailrag-embed.service
+After=mailrag-embed.service
+Description=Mailrag authenticated offline search
+Requires=mailrag-search.socket
+Wants=mailrag-sync.service
+After=mailrag-search.socket mailrag-sync.service
+
+[Service]
+StateDirectory=mailrag-library
+StateDirectoryMode=0700
+User=mailrag-search
+Group=mailrag
+WorkingDirectory=/opt/mailrag
+EnvironmentFile=/etc/mailrag/web.env
+Environment=HOME=/nonexistent HF_HUB_OFFLINE=1 HF_HUB_DISABLE_TELEMETRY=1 MAILRAG_MODEL_DIR=/opt/mailrag/model
+LoadCredential=password:/etc/mailrag/password
+ExecStart=/opt/mailrag/.venv/bin/python -EsB -m mailrag.vault search
+Restart=on-failure
+RestartSec=5
+PrivateNetwork=yes
+RestrictAddressFamilies=AF_UNIX
+IPAddressDeny=any
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectProc=invisible
+PrivateTmp=yes
+PrivateDevices=yes
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+RestrictSUIDSGID=yes
+RestrictNamespaces=yes
+LockPersonality=yes
+LimitCORE=0
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

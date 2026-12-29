@@ -1,0 +1,40 @@
+[Unit]
+Description=Mailrag offline single-message reader
+
+[Service]
+User=mailrag-sync
+Group=mailrag
+WorkingDirectory=/opt/mailrag
+Environment=HOME=/nonexistent
+RuntimeDirectory=mailrag-reader
+RuntimeDirectoryMode=0750
+ExecStart=/opt/mailrag/.venv/bin/python -EsB -m mailrag.mail.reader_service
+Restart=on-failure
+RestartSec=5
+PrivateNetwork=yes
+RestrictAddressFamilies=AF_UNIX
+IPAddressDeny=any
+ProtectSystem=strict
+# Hide the vault, then project only the originals directory into this namespace.
+TemporaryFileSystem=/var/lib/mailrag:ro
+BindReadOnlyPaths=/var/lib/mailrag/index.sqlite.archive
+InaccessiblePaths=-/etc/mailrag -/run/mailrag
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+ProtectProc=invisible
+PrivatePIDs=yes
+PrivateTmp=yes
+PrivateDevices=yes
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+RestrictSUIDSGID=yes
+RestrictNamespaces=yes
+LockPersonality=yes
+MemoryMax=1G
+LimitCORE=0
+UMask=0007
+
+[Install]
+WantedBy=multi-user.target

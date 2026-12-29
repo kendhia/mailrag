@@ -1,0 +1,9 @@
+[Unit]
+Description=Mailrag local and Tailscale Serve listeners
+
+[Socket]
+ListenStream=127.0.0.1:8791
+ListenStream=127.0.0.1:8792
+
+[Install]
+WantedBy=sockets.target

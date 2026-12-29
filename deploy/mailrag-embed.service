@@ -1,0 +1,45 @@
+[Unit]
+Description=Mailrag isolated EmbeddingGemma Q8_0 inference
+Before=mailrag-search.service mailrag-sync.service
+
+[Service]
+Type=notify
+TimeoutStartSec=150
+DynamicUser=yes
+User=mailrag-embed
+Group=mailrag
+WorkingDirectory=/opt/mailrag
+RuntimeDirectory=mailrag-embed
+RuntimeDirectoryMode=0750
+UMask=0077
+Environment=HOME=/nonexistent OPENBLAS_NUM_THREADS=1 RAYON_NUM_THREADS=1 HF_HUB_OFFLINE=1
+ExecStart=/opt/mailrag/.venv/bin/python -EsB -m mailrag.inference.embedding_service
+Restart=on-failure
+RestartSec=5
+PrivateNetwork=yes
+RestrictAddressFamilies=AF_UNIX AF_NETLINK
+IPAddressDeny=any
+DevicePolicy=closed
+InaccessiblePaths=/var/lib/mailrag /etc/mailrag -/run/mailrag -/run/mailrag-reader
+ProtectHome=yes
+ProtectSystem=strict
+ProtectKernelTunables=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectKernelModules=yes
+ProtectProc=invisible
+PrivatePIDs=yes
+PrivateTmp=yes
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+RestrictSUIDSGID=yes
+RestrictNamespaces=yes
+LockPersonality=yes
+LimitCORE=0
+CoredumpFilter=0
+MemoryMax=4G
+StandardOutput=null
+StandardError=null
+
+[Install]
+WantedBy=multi-user.target
