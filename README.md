@@ -8,6 +8,8 @@ Mailrag indexes your Gmail on your own computer so you can **search by meaning**
 
 That search can find a booking email that says *“Your stay in Lisbon · Keypad PIN: 4821”* even if it never mentions an apartment. You can read the original email and its attachments locally without changing anything in Gmail.
 
+![Mailrag search results for the Lisbon question, showing the keypad PIN in a fictional booking email.](docs/mailrag-search.png)
+
 **Preview release.** Designed for one trusted owner and one Gmail account per installation. This is not a multi-user web service. Keep it off the public internet.
 
 ## What runs where
