@@ -2,9 +2,13 @@
 
 [![License: Apache 2.0](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
 
-A self-hosted Gmail archive, multilingual search engine and email reader. Keep original messages locally. Search by meaning, exact text or metadata. Read threads, inspect attachments and save useful results without changing anything in Gmail.
+Mailrag indexes your Gmail on your own computer so you can **search by meaning** even when you don’t remember the exact words. A compatible Linux mini PC is enough. No GPU or cloud AI account required.
 
-**Preview release.** Designed for one trusted owner and one Gmail account per installation. This is not a multi-user web service. Keep it off the public internet. You do not need a cloud AI account or a GPU.
+> “How do I get into the apartment in Lisbon?”
+
+That search can find a booking email that says *“Your stay in Lisbon · Keypad PIN: 4821”* even if it never mentions an apartment. You can read the original email and its attachments locally without changing anything in Gmail.
+
+**Preview release.** Designed for one trusted owner and one Gmail account per installation. This is not a multi-user web service. Keep it off the public internet.
 
 ## What runs where
 
