@@ -6,15 +6,17 @@ cd -- "$(dirname -- "$0")"
 src=$PWD
 mode=install
 backend=auto
+accepted=no
 assets=()
 documents=()
 while (($#)); do
     case $1 in
         --check|--update) [[ $mode == install ]] || exit 2; mode=${1#--} ;;
         --cpu) backend=cpu ;;
+        --accept-gemma-terms) accepted=yes ;;
         --documents) documents=(--documents) ;;
         --assets) [[ $# -ge 2 ]] || exit 2; assets=(--assets "$(realpath -e -- "$2")"); shift ;;
-        --help) echo 'Usage: ./install.sh [--check | --update] [--cpu] [--documents] [--assets DIR]'; exit ;;
+        --help) echo 'Usage: ./install.sh [--check | --update] [--cpu] [--documents] [--assets DIR] [--accept-gemma-terms]'; exit ;;
         *) echo 'Unknown option; see ./install.sh --help.' >&2; exit 2 ;;
     esac
     shift
@@ -37,11 +39,21 @@ if not (3,12)<=sys.version_info[:2]<(3,15):raise SystemExit('Requires system Pyt
 sqlite3.connect(':memory:').execute('CREATE VIRTUAL TABLE probe USING fts5(text)')
 PY
 unshare -Urn true || { echo 'Unprivileged user and network namespaces required.'; exit 1; }
+printf '%s\n' 'The Apache license for Mailrag does not cover EmbeddingGemma.' \
+    'Gemma Terms of Use: https://gemma.ai/resources/terms/' \
+    'Prohibited Use Policy: https://gemma.ai/resources/prohibited-use/'
+if [[ $accepted != yes ]]; then
+    if [[ ! -t 0 ]] || ! read -r -p 'Do you accept these terms? Type yes to continue: ' answer || [[ $answer != yes ]]; then
+        echo 'Stopped before downloading. For unattended setup, review the terms before using --accept-gemma-terms.' >&2
+        exit 1
+    fi
+fi
 stage=$(mktemp -d)
 trap 'rm -rf -- "$stage"' EXIT
 export UV_PROJECT_ENVIRONMENT=$stage/.venv UV_LINK_MODE=copy UV_NO_CONFIG=1 UV_PYTHON_DOWNLOADS=never
 uv sync --locked --no-build --no-install-project --python /usr/bin/python3
 rsync -r --exclude=__pycache__ --no-links "$src/src/mailrag" "$stage/"
+install -m644 LICENSE THIRD_PARTY.md "$stage/mailrag/"
 c++ -std=c++17 -O3 -mavx2 -mf16c -mfma -fPIC -shared src/mailrag/inference/vector_scan.cpp -o "$stage/mailrag/inference/mailrag_scan_kernel.so"
 /usr/bin/python3 -IB deploy/prepare.py "$stage" "${assets[@]}" "${documents[@]}"
 if ((${#documents[@]})); then

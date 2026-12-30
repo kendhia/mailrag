@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block title %}Licenses & credits{% endblock %}
+{% block content %}
+<small>Mailrag · v0.1</small><h1>Licenses &amp; credits</h1>
+<section><h2>Mailrag</h2>
+<p>Copyright 2026 Dhia Kennouche. Mailrag’s original source code and documentation are licensed under the Apache License, Version 2.0. This does not change the ownership of your email or apply to third-party components.</p>
+<details><summary>Apache License, Version 2.0 · full text</summary><pre>{{ license_text }}</pre></details></section>
+<section><h2>EmbeddingGemma</h2>
+<p>Mailrag uses Google DeepMind’s EmbeddingGemma with llama.cpp. The installer converts community-provided weights to Q8_0 locally. The model has separate terms, including restrictions on use, redistribution and hosted access.</p>
+<p><a href="https://gemma.ai/resources/terms/" rel="noreferrer">Gemma Terms of Use</a> · <a href="https://gemma.ai/resources/prohibited-use/" rel="noreferrer">Prohibited Use Policy</a></p></section>
+<section><h2>Third-party software</h2>
+<p>Mailrag relies on Flask, Waitress, SQLite, NumPy, Hugging Face Tokenizers and Google’s authentication libraries. Optional document processing uses PDFium, Kreuzberg, Calamine, OpenCV and Tesseract.</p>
+<details><summary>Dependency licenses, sources and notices · plain text</summary><pre>{{ credits }}</pre></details>
+<p class="stats">The texts above come from the installed release. External references open only when selected.</p></section>
+{% endblock %}

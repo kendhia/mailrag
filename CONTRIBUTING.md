@@ -24,6 +24,10 @@ PYTHONPATH=src uv run --locked --with mcp==2.4.0 python -B -m tests.check_integr
 
 `uv audit --locked` checks public package coordinates against a vulnerability database and requires network access. It does not cover binary model artifacts, system tools or the separately pinned parser wheels. Check those independently.
 
+## Contribution licensing
+
+Unless explicitly stated otherwise, contributions you intentionally submit for inclusion in Mailrag are licensed under the [Apache License, Version 2.0](LICENSE), as described in Section 5. Submit only material you have the right to contribute. Identify any third-party code and preserve its required notices. Do not submit model weights.
+
 ## Change guidelines
 
 - Use focused Conventional Commits. Include tests and update user-facing documentation.

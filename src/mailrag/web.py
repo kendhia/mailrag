@@ -121,6 +121,17 @@ def create_app(path, owner="", hostname="", *, password=None, gateway=None):
     def roadmap():
         return render_template("roadmap.html")
 
+    @app.get("/licenses")
+    def licenses():
+        root = Path(app.root_path)
+        if not (root / "LICENSE").is_file():
+            root = root.parents[1]  # Source checkout, before installation.
+        return render_template(
+            "licenses.html",
+            license_text=(root / "LICENSE").read_text(encoding="utf-8"),
+            credits=(root / "THIRD_PARTY.md").read_text(encoding="utf-8"),
+        )
+
     @app.get("/architecture")
     def architecture():
         return render_template("architecture.html")

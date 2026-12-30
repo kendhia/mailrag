@@ -1,5 +1,7 @@
 # Mailrag · v0.1
 
+[![License: Apache 2.0](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
+
 A self-hosted Gmail archive, multilingual search engine and email reader. Keep original messages locally. Search by meaning, exact text or metadata. Read threads, inspect attachments and save useful results without changing anything in Gmail.
 
 **Preview release.** Designed for one trusted owner and one Gmail account per installation. This is not a multi-user web service. Keep it off the public internet. You do not need a cloud AI account or a GPU.
@@ -44,7 +46,7 @@ Use a trusted checkout on a dedicated or trusted host. Run commands from the rep
 ./install.sh
 ```
 
-Run it **without sudo**. It builds an isolated environment, verifies pinned public artifacts, quantizes the model locally and tests retrieval on fictional messages before requesting administrator access. It refuses existing installations. No mail is imported during setup.
+Run it **without sudo**. The installer asks you to review and accept the [Gemma Terms of Use](https://gemma.ai/resources/terms/) and [Prohibited Use Policy](https://gemma.ai/resources/prohibited-use/) before preparing EmbeddingGemma, including for `--check`. For unattended setup, pass `--accept-gemma-terms` only after reviewing and agreeing to those terms. It builds an isolated environment, verifies pinned public artifacts, quantizes the model locally and tests retrieval on fictional messages before requesting administrator access. It refuses existing installations. No mail is imported during setup.
 
 | Option | Use |
 |---|---|
@@ -141,4 +143,10 @@ The [REST API and MCP server](docs/integrations.md) grant no access by default. 
 
 ## Development
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for offline tests and [SECURITY.md](SECURITY.md) for reporting guidance. This preview has not been assigned a distribution license.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for offline tests and [SECURITY.md](SECURITY.md) for reporting guidance.
+
+## License
+
+Copyright 2026 Dhia Kennouche. Mailrag's original source code and documentation are licensed under the [Apache License, Version 2.0](LICENSE). Commercial use and proprietary modifications are permitted subject to the license conditions.
+
+This license does not cover third-party software, model weights or your email. EmbeddingGemma is subject to separate Google terms. See [third-party licenses and notices](THIRD_PARTY.md).

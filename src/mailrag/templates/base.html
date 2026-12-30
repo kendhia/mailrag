@@ -4,4 +4,4 @@
 <body><header><nav><a href="/" class="brand"><svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#155e50"/><path d="M6 10h20v13H6zM6 10l10 8 10-8" stroke="white" stroke-width="1.7" stroke-linejoin="round"/></svg>Mailrag</a>
 <div class="navlinks">{% for url,label in [('/', 'Search'),('/documents','Documents'),('/library','Library'),('/dashboard','Dashboard'),('/analytics','Analytics'),('/architecture','Architecture'),('/benchmarks','Benchmarks'),('/docs','How it works'),('/roadmap','Roadmap')] %}<a href="{{ url }}" {% if request.path == url %}aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}{% if config.get('INTEGRATIONS') and request.environ.SERVER_PORT == '8791' %}<a href="/integrations" {% if request.path == '/integrations' %}aria-current="page"{% endif %}>Integrations</a>{% endif %}</div></nav></header>
 <main>{% block content %}{% endblock %}</main>
-<footer>Mailrag &nbsp; / &nbsp; Local email retrieval</footer></body></html>
+<footer>Mailrag &nbsp; / &nbsp; Local email retrieval &nbsp; / &nbsp; <a href="/licenses">Licenses &amp; credits</a></footer></body></html>

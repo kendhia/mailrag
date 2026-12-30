@@ -26,6 +26,8 @@ class BenchmarkTests(unittest.TestCase):
             ).test_client()
             for url, text in [
                 ("/architecture", b"Trust boundaries"),
+                ("/licenses", b"END OF TERMS AND CONDITIONS"),
+                ("/licenses", b"Gemma Terms of Use"),
                 ("/roadmap", b"Integrations"),
                 ("/benchmarks", b"EmbeddingGemma"),
                 ("/benchmarks/indexing", b"10,116"),

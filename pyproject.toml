@@ -1,6 +1,8 @@
 [project]
 name = "mailrag"
 version = "0.1.0"
+license = "Apache-2.0"
+license-files = ["LICENSE", "THIRD_PARTY.md"]
 description = "A private Gmail archive, multilingual search engine and reader"
 requires-python = ">=3.12,<3.15"
 dependencies = [
