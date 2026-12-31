@@ -33,6 +33,7 @@ class Integrations(test_retrieval.FictionalVault):
                     "plain": "Confidential reply " + "x" * 5000,
                     "html": "",
                     "raw": "original.mime",
+                    "root": "",
                 },
             )
         )
@@ -74,6 +75,32 @@ class Integrations(test_retrieval.FictionalVault):
             headers=self.mcp,
             **kwargs,
         )
+
+    def test_quick_search_opens_remote_reader_with_separate_web_login(self):
+        token = self.issue("mail:search", "mail:metadata", transport="tailnet")
+        with patch("mailrag.web.encoder_for", return_value=self.encoder):
+            result = self.post(
+                "mail/search",
+                token,
+                {"query": "dentist", "limit": 5},
+                base_url=self.remote,
+                headers=self.identity,
+            )
+        self.assertEqual(result.status_code, 200)
+        hit = result.json["emails"][0]
+        self.assertRegex(hit["id"], r"^[a-f0-9]{64}$")
+        self.assertIn("sender", hit)
+        self.assertIn("subject", hit)
+        self.assertNotIn("excerpt", hit)
+        headers = {**self.identity, "Origin": self.remote}
+        args = {"base_url": self.remote, "data": {"key": hit["id"]}}
+        denied = self.client.post(
+            "/read", headers={**headers, "Authorization": "Bearer " + token}, **args
+        )
+        self.assertEqual(denied.status_code, 401)
+        page = self.client.post("/read", headers=headers, auth=self.auth, **args)
+        self.assertEqual(page.status_code, 200)
+        self.assertIn(b"Confidential reply", page.data)
 
     def test_disabled_and_no_auth_fallback(self):
         for route in ("/api/v1/stats", "/mcp"):
