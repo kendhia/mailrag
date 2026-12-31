@@ -24,6 +24,35 @@ PYTHONPATH=src uv run --locked --with mcp==2.4.0 python -B -m tests.check_integr
 
 `uv audit --locked` checks public package coordinates against a vulnerability database and requires network access. It does not cover binary model artifacts, system tools or the separately pinned parser wheels. Check those independently.
 
+## Maintainer publication checks
+
+A local commit is not approval to publish. Use the public source checkout only. Review all outgoing changes, especially authentication, storage, model compatibility, dependencies and licenses, and inspect every image for private data. Do not push automatically or bypass the hooks. These checks run code from the checkout and outgoing snapshot: review it first and never use this workflow for untrusted branches.
+
+The hooks are opt-in per clone. To prepare the offline tools, run:
+
+```sh
+uvx ruff==0.17.8 --version
+uvx --from shellcheck-py==0.12.0.1 shellcheck --version
+uvx detect-secrets==1.5.0 --version
+uvx bandit==1.9.3 --version
+```
+
+In the checkout's Git directory (`git rev-parse --absolute-git-dir`), create two owner-only files, never in the source tree:
+
+- `mailrag-patterns`: one literal per line for private hostnames, paths, account identifiers or other sensitive strings. Matching is case-insensitive. Do not put credentials here.
+- `mailrag-reviewed`: one `path fingerprint` per reviewed exception. Use the `hashed_secret` from `uvx --offline detect-secrets==1.5.0 scan --no-verify` only for individually verified public hashes and synthetic fixtures. For a reviewed screenshot in `docs/`, use its SHA-256. Never automatically accept a scan as a baseline.
+
+```sh
+git config --local core.hooksPath .githooks
+.githooks/pre-commit
+# After committing locally, check pending commits without publishing:
+python3 -IB scripts/publication.py review
+```
+
+The fast hook exports the staged tree, not unstaged edits. The release check scans each outgoing commit and the complete proposed tree, then runs lint, high-severity Bandit, core and optional dependency audits, native compilation, unit and isolated service tests, MCP interoperability, unit-file validation and an installer refusal test. Package resolution and public vulnerability audits require network access. Real model, GPU, OCR and privileged installation checks remain separate; perform them when relevant. No scanner proves the absence of private information.
+
+Review uses the local `origin/main` tracking ref. The push hook repeats checks against the actual advertised remote tip and asks for `PUBLISH` plus the proposed commit prefix on a terminal. Divergent history also requires a separate `REWRITE` confirmation. Only a single existing `main` update to the public HTTPS origin is supported; tags, new branches, rollbacks, merges and histories outside the published baseline are rejected. Hooks are local safeguards, not server-side enforcement.
+
 ## Contribution licensing
 
 Unless explicitly stated otherwise, contributions you intentionally submit for inclusion in Mailrag are licensed under the [Apache License, Version 2.0](LICENSE), as described in Section 5. Submit only material you have the right to contribute. Identify any third-party code and preserve its required notices. Do not submit model weights.

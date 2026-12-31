@@ -95,7 +95,7 @@ class ReleaseTests(unittest.TestCase):
     def test_clean_checkout_cannot_depend_on_a_personal_home(self):
         for folder in ("docs", "deploy", "src/mailrag/templates"):
             for path in (ROOT / folder).glob("*"):
-                if path.is_file():
+                if path.is_file() and path.suffix.lower() != ".png":
                     self.assertNotRegex(
                         path.read_text(),
                         r"(/home/[^\s/$]+/|~/Projects/|\.cache/\w+-bench/)",
