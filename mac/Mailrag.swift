@@ -57,7 +57,7 @@ final class Mailrag: NSObject, NSApplicationDelegate, WKNavigationDelegate, NSTe
         window.center()
         let bar = NSMenu()
         let menu = NSMenu()
-        bar.addItem(NSMenuItem()).submenu = menu
+        bar.addItem(withTitle: "Mailrag", action: nil, keyEquivalent: "").submenu = menu
         menu.addItem(withTitle: "Quick Search", action: #selector(quick), keyEquivalent: "k").target = self
         menu.addItem(withTitle: "Home", action: #selector(home), keyEquivalent: "0").target = self
         menu.addItem(withTitle: "Back", action: #selector(back), keyEquivalent: "[").target = self
@@ -65,7 +65,7 @@ final class Mailrag: NSObject, NSApplicationDelegate, WKNavigationDelegate, NSTe
         menu.addItem(withTitle: "Forget Server…", action: #selector(forget), keyEquivalent: "").target = self
         menu.addItem(withTitle: "Quit Mailrag", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         let edit = NSMenu(title: "Edit")
-        bar.addItem(NSMenuItem()).submenu = edit
+        bar.addItem(withTitle: "Edit", action: nil, keyEquivalent: "").submenu = edit
         for (name, key) in [("Cut", "x"), ("Copy", "c"), ("Paste", "v"), ("Select All", "a")] {
             edit.addItem(withTitle: name, action: NSSelectorFromString(name == "Select All" ? "selectAll:" : name.lowercased() + ":"), keyEquivalent: key)
         }
