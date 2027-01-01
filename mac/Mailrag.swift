@@ -129,25 +129,11 @@ final class Mailrag: NSObject, NSApplicationDelegate, WKNavigationDelegate, NSTe
 
     @objc func settings() {
         dismiss()
-        let dialog = NSAlert()
-        dialog.messageText = "Connect to your Mailrag server"
-        dialog.informativeText = "Connect Tailscale first. Enter your trusted HTTPS address, web password and optional quick-search token. Saved in Keychain. Re-enter credentials to change servers."
-        let host = NSTextField(string: server?.address ?? "")
-        host.placeholderString = "https://your-host.your-tailnet.ts.net:8446"
-        let password = NSSecureTextField()
-        password.placeholderString = "Mailrag web password"
-        let token = NSSecureTextField()
-        token.placeholderString = "Optional tailnet token · mail:search + mail:metadata"
-        let stack = NSStackView(views: [host, password, token])
-        stack.orientation = .vertical
-        stack.alignment = .width
-        stack.frame = NSMakeRect(0, 0, 440, 100)
-        dialog.accessoryView = stack
-        dialog.addButton(withTitle: "Connect")
-        dialog.addButton(withTitle: "Cancel")
-        dialog.window.initialFirstResponder = host
-        guard dialog.runModal() == .alertFirstButtonReturn else { return }
-        let next = Server(address: host.stringValue, password: password.stringValue, token: token.stringValue)
+        let form = ConnectionForm(address: server?.address ?? "")
+        guard form.dialog.runModal() == .alertFirstButtonReturn else { return }
+        let next = Server(address: form.host.stringValue.trimmingCharacters(in: .whitespacesAndNewlines),
+                          password: form.password.stringValue,
+                          token: form.token.stringValue.trimmingCharacters(in: .whitespacesAndNewlines))
         guard next.origin != nil else { alert("Check the Tailscale address, password and token format."); return }
         guard Login.save(next) else { alert("Unable to save credentials in Keychain."); return }
         server = next

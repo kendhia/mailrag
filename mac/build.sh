@@ -12,11 +12,11 @@ plutil -lint Info.plist
 cp ../LICENSE ../THIRD_PARTY.md "$app/Contents/Resources/"
 ln -s /Applications "$work/image/Applications"
 flags=(-swift-version 5 -enable-bare-slash-regex -parse-as-library)
-xcrun swiftc "${flags[@]}" Server.swift Tests.swift -o "$work/tests"
+xcrun swiftc "${flags[@]}" Server.swift ConnectionForm.swift Tests.swift -o "$work/tests"
 "$work/tests"
 for arch in arm64 x86_64; do
     xcrun swiftc "${flags[@]}" -O -target "$arch-apple-macosx14.0" -framework Carbon \
-        Server.swift Mailrag.swift -o "$work/$arch"
+        Server.swift ConnectionForm.swift Mailrag.swift -o "$work/$arch"
 done
 xcrun lipo -create "$work/arm64" "$work/x86_64" -output "$app/Contents/MacOS/Mailrag"
 identity=-

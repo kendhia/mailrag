@@ -1,8 +1,21 @@
-import Foundation
+import AppKit
 
 @main
 struct Tests {
-    static func main() throws {
+    @MainActor static func main() throws {
+        _ = NSApplication.shared
+        let form = ConnectionForm(address: "")
+        form.dialog.layout()
+        form.dialog.window.contentView?.layoutSubtreeIfNeeded()
+        let bounds = form.dialog.accessoryView!.bounds
+        let fields: [NSTextField] = [form.host, form.password, form.token]
+        for field in fields {
+            precondition(field.frame.width >= 400 && field.frame.height >= 22)
+            precondition(bounds.contains(field.frame))
+        }
+        precondition(!form.host.frame.intersects(form.password.frame))
+        precondition(!form.password.frame.intersects(form.token.frame))
+        print("Connection dialog layout checks passed.")
         let host = "your-host.your-tailnet.ts.net"
         let address = "https://\(host):8446"
         let token = "mr1_" + String(repeating: "0", count: 16) + "." + String(repeating: "a", count: 43)
